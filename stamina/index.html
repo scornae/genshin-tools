@@ -3,47 +3,46 @@
 HANDOFF NOTES. File-level facts only. Update this block in the same change whenever a rule or structure changes.
 WHAT IT IS
 Single-file stamina/energy recovery calculator for gacha games. Sidebar layout, bottom tab bar on phones. Views: Overview and
-Calculator (gauge, countdown, quick adjust), Stage Schedule (up to 10 runs), Cooldowns (custom day+hour timers), Drift Lab
-(log comparing the page's 8 minute rhythm with the game's Replenish in time). Top-right Data menu: Export, Import, Clear.
-English only. No build step, no external data, no routine updates.
+Calculator (gauge, countdown, quick adjust), Stage Schedule (runs list), Cooldowns (custom day+hour timers). Top right: Live
+badge and Clear. English only. No build step, no external data, no routine updates.
 HOSTING
 Canonical URL is the stamina/ folder of the genshin-tools site: deploy as index.html with og-preview.jpg beside it (static
 1200x630 card made outside this file; redo it when the look changes). Only outside request: Google Fonts (Cinzel, Plus
 Jakarta Sans). Favicon is an inline SVG data URI.
 WHERE THINGS LIVE (search these names)
-STORE, COOLDOWN_STORE, AUDIT_STORE, inputIds, MAX_RUNS   storage keys, input ids (max, per, cur, nextCal, cost), row cap
-calculate()                  computes from the fields, sets the anchor time S.at, starts Drift baseline #0, dims the setup box
+STORE, COOLDOWN_STORE, inputIds, MAX_RUNS   storage keys, input ids (max, per, cur, nextCal, cost), row cap
+calculate()                  computes from the fields, sets the anchor time S.at (nextCal aligns the tick phase with the game's
+                             Replenish in), dims the setup box
 applyAdjust(), adjustBy(), undoAdjust()  quick +/- energy, one Undo step in memory. S.at moves only by whole multiples
                              of perMs() to keep the tick phase; a fresh cycle starts only when spending from full.
-                             Phones: number field with presets 20/40/60. Desktop (min-width 721px): craft slider in
-                             #craftBox (steps of 20, marks at 60/120/180), Add resin +60, Confirm, Undo
-update(), renderRuns()       repaint once a second (stage table, cooldowns, Drift Lab)
+                             Phones: number field with presets 20/30/40/60. Desktop (min-width 721px): craft slider in
+                             #craftBox (steps of 20, marks at 60/120/180), Add resin +60, Confirm, Weekly boss -30, Undo
+update(), renderRuns()       repaint once a second (stage table, cooldowns); setView(), VIEW_TITLES switch views
 setGauge(), initGaugeMarks() gauge SVG; night-sky canvas #sky is the page background
-captureSnap(), recordAuditCheck(), copyBugReport(), exportAuditJson()   Drift Lab
-exportBackup(), importBackup(), parseBackup()   Data menu; setView(), VIEW_TITLES switch views
 STORAGE (localStorage only, no URL parameters)
 stamina-calc-v3 holds inputs and calc (at, max, perMin, cur, cost, warn, sig): running timers live there, so never rename it or
-change its shape without a migration. stamina-cooldowns-v1 and stamina-audit-v1 are separate. Export writes one JSON (app
-stamina-recovery, version 1) with the three keys; Import validates, asks confirmation, rewrites them and reloads. Clear data
-asks confirmation, removes those keys plus old stamina-calc-v2 (never localStorage.clear) and reloads.
+change its shape without a migration. stamina-cooldowns-v1 holds custom cooldowns. The old stamina-audit-v1 key (Drift Lab) is
+deleted on load. Clear asks confirmation, removes those keys plus old stamina-calc-v2 (never localStorage.clear), reloads.
 RULES ALREADY DECIDED
 1. Results change only on Calculate or Enter; Quick Adjust updates live energy without resetting the cycle.
 2. The timer is anchored to the Calculate moment so reopening continues the countdown. Never re-anchor on load.
-3. Header line: Genshin Impact // Stamina Recovery. Site name stays Stamina Recovery.
+3. Header line: Genshin Impact // Stamina Recovery. Site name stays Stamina Recovery. Use the game's wording: Fully replenished
+   (countdown to full) and Replenish in (next point). The setup field stays Next +1.
 4. Palette: near-neutral black, gold, soft white. Stat cards: Capacity gold, Recovery green, Stage Readiness blue. Wait times
    soft red, Ready now soft glowing mint, Live badge green, Full badge gold. Differs from Roster and Arcana. Needs has no unit.
    The gauge is the hero: up to 396px on desktop (wider than 1060px), 230px on phones. Keep it prominent.
 5. After Calculate the Initial Setup box is dimmed (class sealed) and brightens on focus; it is never locked.
-6. Drift Lab compares against the browser clock, so the PC clock must be synced before readings.
+6. Cooldown timers start empty (0 d 0 h): the user must set them. Hours stay 0 to 23 and carry into days.
 REMOVED, DO NOT ADD BACK
-Game preset dropdown, If I come back in panel, Reset button, minutes on cooldowns, server-reset timers, Save image, Target energy.
+Drift Lab and its log, Data menu (export/import), game preset dropdown, If I come back in panel, Reset button, minutes on
+cooldowns, server-reset timers (so no weekly boss discount counter), Save image, Target energy.
 -->
 <html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>Stamina Recovery Calculator — Genshin Tools</title>
-  <meta name="description" content="Know the exact hour your energy returns. A fan-made stamina recovery calculator with quick energy adjust, custom cooldown timers, live stage schedule and a timer drift log.">
+  <meta name="description" content="Know the exact hour your energy returns. A fan-made stamina recovery calculator with quick energy adjust, custom cooldown timers, live stage schedule.">
   <meta name="theme-color" content="#08080b">
   <link rel="canonical" href="https://scornae.github.io/genshin-tools/stamina/">
 
@@ -52,7 +51,7 @@ Game preset dropdown, If I come back in panel, Reset button, minutes on cooldown
   <meta property="og:site_name" content="Genshin Tools">
   <meta property="og:url" content="https://scornae.github.io/genshin-tools/stamina/">
   <meta property="og:title" content="Stamina Recovery Calculator">
-  <meta property="og:description" content="Know the exact hour your energy returns. Live timer, quick adjust, cooldown timers and a timer drift log.">
+  <meta property="og:description" content="Know the exact hour your energy returns. Live timer, quick adjust, cooldown timers.">
   <meta property="og:image" content="https://scornae.github.io/genshin-tools/stamina/og-preview.jpg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
@@ -259,7 +258,7 @@ Game preset dropdown, If I come back in panel, Reset button, minutes on cooldown
     .mini-track { height: 5px; border-radius: 999px; background: rgba(255, 255, 255, 0.07); margin: 10px 0 8px; overflow: hidden; }
     .mini-fill { height: 100%; width: 0%; border-radius: 999px; background: linear-gradient(90deg, var(--gold-d), var(--gold), var(--gold-l)); box-shadow: 0 0 10px rgba(233, 199, 123, 0.5); transition: width 0.6s var(--ease); }
     .mini-sub { font-size: 11.5px; color: var(--muted); display: flex; align-items: center; justify-content: space-between; }
-    .mini-sub b { color: var(--aqua); font-weight: 600; }
+    .mini-sub b { color: var(--mint); font-weight: 600; }
 
     .main-wrap { flex: 1; margin-left: var(--sidebar-w); display: flex; flex-direction: column; min-width: 0; }
 
@@ -330,7 +329,7 @@ Game preset dropdown, If I come back in panel, Reset button, minutes on cooldown
       box-shadow: 0 16px 40px rgba(0, 0, 0, 0.85), inset 0 1px 0 rgba(255, 241, 201, 0.1);
       backdrop-filter: blur(22px) saturate(150%);
       -webkit-backdrop-filter: blur(22px) saturate(150%);
-      grid-template-columns: repeat(5, 1fr);
+      grid-template-columns: repeat(4, 1fr);
       gap: 3px;
     }
     .bnav-item {
@@ -567,10 +566,10 @@ Game preset dropdown, If I come back in panel, Reset button, minutes on cooldown
       border-radius: 999px;
       font-size: 11.5px;
       font-weight: 600;
-      background: linear-gradient(135deg,rgba(143,227,255,.16),rgba(233,199,123,.14));
-      border: 1px solid rgba(143,227,255,.38);
+      background: linear-gradient(135deg,rgba(233,199,123,.16),rgba(233,199,123,.14));
+      border: 1px solid rgba(233,199,123,.4);
       color: var(--ink-soft);
-      box-shadow: 0 0 18px -4px rgba(143,227,255,.45), inset 0 1px 0 rgba(255,255,255,.08);
+      box-shadow: 0 0 18px -4px rgba(233,199,123,.4), inset 0 1px 0 rgba(255,255,255,.08);
     }
 
     .countdown {
@@ -855,122 +854,11 @@ Game preset dropdown, If I come back in panel, Reset button, minutes on cooldown
     }
 
     /* ==========================================================================
-       DRIFT LAB (ZERO-DELAY SNAP + EVIDENCE LOG)
-       ========================================================================== */
-    .audit-ref-bar { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-bottom: 16px; }
-    .audit-stat {
-      padding: 13px 14px;
-      border-radius: var(--r-md);
-      background: rgba(8, 8, 12, 0.56);
-      border: 1px solid var(--border-subtle);
-      position: relative;
-      overflow: hidden;
-      border-top: 3px solid var(--sc,var(--gold));
-    }
-    .audit-stat-lbl {
-      font-size: 11px;
-      font-weight: 600;
-      color: var(--sc);
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-    }
-    .audit-stat-val {
-      font-size: 24px;
-      font-weight: 700;
-      color: var(--ink);
-      margin-top: 4px;
-      line-height: 1.2;
-    }
-    .audit-stat-sub {
-      font-size: 11.5px;
-      color: var(--ink-soft);
-      margin-top: 3px;
-    }
-
-    .audit-check-box {
-      padding: 16px;
-      border-radius: var(--r-lg);
-      background: rgba(8, 8, 12, 0.52);
-      border: 1px solid var(--border);
-      margin-bottom: 16px;
-    }
-
-    .snap-strip {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      padding: 10px 13px;
-      border-radius: var(--r-md);
-      background: rgba(143, 227, 255, 0.06);
-      border: 1px dashed rgba(143, 227, 255, 0.25);
-      margin-bottom: 14px;
-      font-size: 13px;
-      color: var(--ink-soft);
-    }
-    .snap-strip.snapped {
-      background: rgba(143, 227, 255, 0.12);
-      border-style: solid;
-      border-color: rgba(143, 227, 255, 0.45);
-      color: var(--aqua);
-    }
-    .snap-strip b { color: var(--gold-l); }
-
-    .audit-check-grid {
-      display: grid;
-      grid-template-columns: auto 180px 1fr auto;
-      gap: 10px;
-      align-items: end;
-    }
-
-    .chart-box {
-      padding: 16px;
-      border-radius: var(--r-lg);
-      background: rgba(6, 6, 10, 0.62);
-      border: 1px solid var(--border-subtle);
-      margin-bottom: 16px;
-    }
-    .chart-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; font-size: 12px; color: var(--muted); }
-    .chart-legend { display: flex; gap: 14px; font-size: 11.5px; }
-    .chart-legend span { display: inline-flex; align-items: center; gap: 6px; }
-    .chart-legend i { width: 10px; height: 3px; border-radius: 2px; display: inline-block; }
-    #driftSvg { width: 100%; height: 150px; display: block; }
-
-    .drift-pill { display: inline-flex; align-items: center; padding: 3px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 700; }
-    .drift-pill.zero { background: rgba(134, 239, 172, 0.12); border: 1px solid rgba(134, 239, 172, 0.3); color: var(--mint); }
-    .drift-pill.warn { background: rgba(251, 191, 36, 0.12); border: 1px solid rgba(251, 191, 36, 0.35); color: var(--amber); }
-    .drift-pill.bad { background: rgba(255, 143, 163, 0.14); border: 1px solid rgba(255, 143, 163, 0.4); color: var(--rose); }
-    .drift-muted { color: var(--muted); font-weight: 600; }
-
-    .ev-tag { display: inline-block; padding: 2px 8px; border-radius: 6px; font-size: 11px; font-weight: 600; background: rgba(255, 255, 255, 0.06); color: var(--ink-soft); }
-
-    .audit-cards { display: none; flex-direction: column; gap: 10px; }
-    .audit-mcard {
-      padding: 14px;
-      border-radius: var(--r-md);
-      background: rgba(9, 9, 13, 0.65);
-      border: 1px solid var(--border-subtle);
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-    .audit-mcard-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-    .audit-mcard-time { font-size: 12px; font-weight: 600; color: var(--gold-l); }
-    .audit-mcard-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; font-size: 12.5px; }
-    .audit-mcard-cell span { display: block; font-size: 10.5px; color: var(--muted); }
-    .audit-mcard-cell b { color: var(--ink); }
-
-    /* ==========================================================================
        RESPONSIVE BREAKPOINTS
        ========================================================================== */
     @media (max-width: 1060px) {
       .hero-grid { grid-template-columns: 230px 1fr; gap: 22px; }
       .two-col { grid-template-columns: 1fr; }
-      .audit-ref-bar { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-      .audit-check-grid { grid-template-columns: auto 1fr; }
-      .audit-check-grid > .field-note { grid-column: 1 / -1; }
-      .audit-check-grid > #recordCheckBtn { grid-column: 1 / -1; }
     }
 
     @media (max-width: 860px) {
@@ -1003,8 +891,6 @@ Game preset dropdown, If I come back in panel, Reset button, minutes on cooldown
       .cd-creator > div:first-child { grid-column: 1 / -1; }
       .cd-creator .btn-primary { grid-column: 1 / -1; width: 100%; }
 
-      .audit-table-wrap { display: none; }
-      .audit-cards { display: flex; }
     }
 
     @media (max-width: 520px) {
@@ -1023,15 +909,13 @@ Game preset dropdown, If I come back in panel, Reset button, minutes on cooldown
       .cd-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
       .cd-actions .btn-sm { min-height: 40px; }
 
-      .audit-check-grid { grid-template-columns: 1fr; }
-      .audit-check-grid > #snapBtn { width: 100%; }
     }
 
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { animation: none !important; transition: none !important; }
     }
   
-    /* ---- clock, sky, stat-card colours, mobile adjust box, Drift Lab ---- */
+    /* ---- clock, sky, stat-card colours, mobile adjust box ---- */
     #sky{position:absolute; inset:0; width:100%; height:100%; pointer-events:none}
     #gauge .spin{transform-box:view-box; transform-origin:150px 150px; animation:spinSlow 140s linear infinite}
     #gauge .spin.rev{animation-direction:reverse; animation-duration:90s}
@@ -1042,15 +926,6 @@ Game preset dropdown, If I come back in panel, Reset button, minutes on cooldown
     .kpi-card:nth-child(2){--a1:#86efac; --a2:#4fd18b}
     .kpi-card:nth-child(3){--a1:#8fe3ff; --a2:#6db8ff}
     .kpi-top span:first-child{color:var(--a1); font-weight:700; text-transform:uppercase; letter-spacing:.08em; font-size:11px}
-    .aud-how{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; margin-bottom:16px}
-    .aud-how div{display:flex; gap:10px; align-items:flex-start; padding:11px 13px; border-radius:12px; background:rgba(255,255,255,.04); border:1px solid var(--border-subtle); font-size:12.5px; color:var(--ink-soft); line-height:1.4}
-    .aud-how b{flex:0 0 24px; height:24px; border-radius:50%; display:grid; place-items:center; font-size:12px; color:#181105; background:linear-gradient(135deg,var(--gold-l),var(--gold))}
-    .aud-how div:nth-child(2) b{background:linear-gradient(135deg,#cfeeff,var(--aqua))}
-    .aud-how div:nth-child(3) b{background:linear-gradient(135deg,#d5ffe3,var(--mint))}
-    .audit-stat:nth-child(1){--sc:#8fe3ff} .audit-stat:nth-child(2){--sc:#ffd27a} .audit-stat:nth-child(3){--sc:#ff8fa3} .audit-stat:nth-child(4){--sc:#86efac}
-    #snapBtn{background:linear-gradient(180deg,#cfeeff,#8fe3ff); color:#06222c; border:none; font-weight:700}
-    #snapBtn:disabled{opacity:.4}
-    @media (max-width:900px){.aud-how{grid-template-columns:1fr}}
     @media (max-width:720px){
       .gauge-box{max-width:230px}
       .qadj{padding:8px 10px; gap:8px; margin-top:12px}
@@ -1063,9 +938,9 @@ Game preset dropdown, If I come back in panel, Reset button, minutes on cooldown
     }
   
     /* ---- next +1 badge and schedule readability ---- */
-    .nt-dot{width:8px; height:8px; border-radius:50%; background:var(--aqua); box-shadow:0 0 8px var(--aqua); animation:pulse 2s ease-in-out infinite; flex:0 0 8px}
-    .nt-lbl{font-size:10.5px; font-weight:700; letter-spacing:.12em; text-transform:uppercase; color:var(--aqua)}
-    .next-tick-chip b{font-size:15px; font-weight:700; letter-spacing:.04em; color:#fff; font-variant-numeric:tabular-nums}
+    .nt-dot{width:8px; height:8px; border-radius:50%; background:var(--gold); box-shadow:0 0 8px var(--gold); animation:pulse 2s ease-in-out infinite; flex:0 0 8px}
+    .nt-lbl{font-size:10.5px; font-weight:700; letter-spacing:.12em; text-transform:uppercase; color:var(--gold)}
+    .next-tick-chip b{font-size:15px; font-weight:700; letter-spacing:.04em; color:var(--gold-l); font-variant-numeric:tabular-nums}
     #secSchedule td{font-size:14.5px; padding:12px 10px; vertical-align:middle}
     #secSchedule th{font-size:11px; color:var(--ink-soft)}
     #secSchedule tbody tr:nth-child(even){background:rgba(255,255,255,.025)}
@@ -1091,14 +966,10 @@ Game preset dropdown, If I come back in panel, Reset button, minutes on cooldown
     @media (max-width:720px){.ready-pill{font-size:13px; padding:2px 10px}}
   
     /* ---- Data menu, sealed setup box, schedule alignment ---- */
-    .data-menu{position:relative}
     .data-pop{position:absolute; right:0; top:calc(100% + 8px); min-width:190px; padding:6px; z-index:60; border-radius:12px;
       background:rgba(18,16,24,.98); border:1px solid var(--border-subtle,rgba(255,255,255,.12)); box-shadow:0 14px 40px rgba(0,0,0,.6)}
-    .data-pop[hidden]{display:none}
     .data-item{display:block; width:100%; text-align:left; padding:10px 12px; border:none; border-radius:8px; background:transparent;
       color:var(--ink,#f4f2ee); font:inherit; font-size:13px; font-weight:600; cursor:pointer}
-    .data-item:hover,.data-item:focus-visible{background:rgba(255,255,255,.07); outline:none}
-    .data-item.danger{color:#ffb3c0}
     #secConfig{transition:opacity .45s ease, filter .45s ease}
     #secConfig.sealed:not(:focus-within){opacity:.5; filter:saturate(.2) brightness(.85)}
     .ready-pill{margin-right:-14px}
@@ -1111,11 +982,9 @@ Game preset dropdown, If I come back in panel, Reset button, minutes on cooldown
     .craft-use{display:inline-flex; align-items:baseline; gap:8px}
     .craft-use-lbl{font-size:12px; color:var(--muted)}
     .craft-amt{font-family:var(--font-disp); font-size:36px; font-weight:700; line-height:1; background:linear-gradient(180deg,#fff1c9,#e9c77b 70%,#c59845); -webkit-background-clip:text; background-clip:text; color:transparent; filter:drop-shadow(0 0 14px rgba(233,199,123,.25))}
-    .craft-resin{font-size:12.5px; font-weight:600; color:var(--aqua); min-width:48px}
     .craft-now{margin-left:auto; font-size:12.5px; color:var(--muted); display:inline-flex; align-items:baseline; gap:10px}
     .craft-now-wrap{position:relative}
     .craft-now b{display:inline-block; font-size:16px; color:var(--ink)}
-    .craft-after{color:var(--ink-soft); font-weight:600}
     .craft-slide{margin-top:8px}
     .craft-slide input[type=range]{-webkit-appearance:none; appearance:none; display:block; width:100%; height:22px; margin:0; background:transparent; cursor:pointer; --p:0%; --a:100%}
     .craft-slide input[type=range]:disabled{cursor:default}
@@ -1137,9 +1006,11 @@ Game preset dropdown, If I come back in panel, Reset button, minutes on cooldown
     .craft-actions .btn{min-height:44px; padding:0 22px; font-size:13.5px}
     .craft-actions small{font-size:11.5px; font-weight:500; opacity:.7}
     .craft .ico{flex:0 0 auto}
-    .craft-fl{position:absolute; right:-6px; top:-8px; font-size:14px; font-weight:700; color:var(--aqua); animation:craftFl .9s ease forwards; pointer-events:none}
+    .craft-fl{position:absolute; right:0; bottom:100%; margin-bottom:1px; font-size:15px; font-weight:700; color:var(--muted); animation:craftFl .9s ease forwards; pointer-events:none; white-space:nowrap}
+    .craft-fl.neg{color:#ff5c66; text-shadow:0 0 10px rgba(255,92,102,.6)}
+    .craft-fl.pos{color:#3fd987; text-shadow:0 0 10px rgba(63,217,135,.55)}
     @keyframes craftFl{from{opacity:1; transform:translateY(0)}to{opacity:0; transform:translateY(-22px)}}
-    @keyframes craftPop{0%{color:var(--aqua); transform:scale(1.28)}100%{color:var(--ink); transform:scale(1)}}
+    @keyframes craftPop{0%{color:var(--pc,#fff); transform:scale(1.28)}100%{color:var(--ink); transform:scale(1)}}
     .craft-pop{animation:craftPop .7s ease}
     @media (max-width:720px){.craft{display:none}}
     @media (min-width:721px){.qadj{display:none}}
@@ -1153,7 +1024,6 @@ Game preset dropdown, If I come back in panel, Reset button, minutes on cooldown
     .craft .qadj-title{display:inline-block; padding:3px 10px; border:1px solid var(--border-strong); border-radius:6px; background:rgba(233,199,123,.08); font-size:11px; letter-spacing:.16em; color:var(--gold)}
     .craft-use-lbl{text-transform:uppercase; letter-spacing:.12em; font-size:11px}
     .craft-now{flex-direction:column; align-items:flex-end; gap:5px}
-    .craft-after{padding:2px 10px; border-radius:999px; border:1px solid rgba(233,199,123,.32); background:rgba(233,199,123,.09); color:var(--gold-l); font-size:12px; font-weight:700}
     @media (min-width:721px){ .hero-eyebrow{justify-content:space-between; flex-wrap:nowrap} .next-tick-chip{margin-left:auto} }
     @media (min-width:1061px){
       .hero-grid{grid-template-columns:clamp(268px, calc(100vw - 850px), 396px) minmax(0,1fr); gap:40px}
@@ -1171,6 +1041,17 @@ Game preset dropdown, If I come back in panel, Reset button, minutes on cooldown
     @media (min-width:721px) and (max-width:1060px){ .craft-actions .btn{flex:1 1 auto; padding:0 14px} }
   
     .g-lbl{paint-order:stroke; stroke:rgba(8,8,10,.85); stroke-width:3px; stroke-linejoin:round}
+  
+    /* ---- Add resin button (matches Confirm), weekly boss button ---- */
+    .craft-actions .btn-aqua{border-color:rgba(214,226,255,.4); color:#fff; font-weight:700; background:linear-gradient(180deg,#93b3ff 0%,#6178e6 52%,#4c46b9 100%); box-shadow:0 8px 24px -8px rgba(122,150,255,.65), inset 0 1px 0 rgba(255,255,255,.5), inset 0 -2px 0 rgba(18,10,70,.28); text-shadow:0 1px 2px rgba(18,12,70,.5)}
+    .craft-actions .btn-aqua:hover{background:linear-gradient(180deg,#a6c1ff 0%,#7088f0 52%,#5750c8 100%); border-color:rgba(230,238,255,.6); box-shadow:0 12px 28px -8px rgba(122,150,255,.8), inset 0 1px 0 rgba(255,255,255,.6), inset 0 -2px 0 rgba(18,10,70,.28)}
+    .craft-actions .btn-aqua small{padding:2px 9px; border-radius:99px; background:rgba(255,255,255,.2); border:1px solid rgba(255,255,255,.3); color:#fff; font-weight:700; opacity:1; text-shadow:none}
+    .craft-actions .btn-aqua .moon{width:21px; height:21px; filter:drop-shadow(0 0 5px rgba(214,232,255,.9))}
+    .craft-boss{margin-left:auto; border-color:rgba(143,227,255,.42); background:rgba(143,227,255,.1); color:var(--aqua)}
+    .craft-boss:hover{background:rgba(143,227,255,.2); border-color:var(--aqua)}
+    .craft-boss:disabled{opacity:.45; pointer-events:none}
+  
+    .craft-resin{font-family:var(--font-disp); font-size:15px; font-weight:700; letter-spacing:.04em; background:linear-gradient(180deg,#fff1c9,#e9c77b 70%,#c59845); -webkit-background-clip:text; background-clip:text; color:transparent; filter:drop-shadow(0 0 8px rgba(233,199,123,.22))}
   </style>
 </head>
 <body>
@@ -1230,13 +1111,6 @@ Game preset dropdown, If I come back in panel, Reset button, minutes on cooldown
           </span>
           <span class="nav-badge tnum" id="navCdBadge">0</span>
         </button>
-        <button type="button" class="nav-item" data-view="audit">
-          <span class="nav-item-left">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
-            Drift Lab
-          </span>
-          <span class="nav-badge tnum" id="navAuditBadge">0</span>
-        </button>
       </nav>
 
       <div class="sidebar-foot">
@@ -1248,7 +1122,7 @@ Game preset dropdown, If I come back in panel, Reset button, minutes on cooldown
           <div class="mini-val tnum" id="miniEnergy">-- <span>/ --</span></div>
           <div class="mini-track"><div class="mini-fill" id="miniFill"></div></div>
           <div class="mini-sub">
-            <span>Next +1</span>
+            <span>Replenish in</span>
             <b id="miniNext" class="tnum">--:--</b>
           </div>
         </div>
@@ -1275,32 +1149,15 @@ Game preset dropdown, If I come back in panel, Reset button, minutes on cooldown
             <span class="dot-pulse"></span>
             <span id="topStatusText">Idle</span>
           </div>
-          <div class="data-menu" id="dataMenu">
-            <button type="button" class="btn btn-ghost btn-sm" id="dataBtn" aria-haspopup="true" aria-expanded="false">Data &#9662;</button>
-            <div class="data-pop" id="dataPop" role="menu" hidden>
-              <button type="button" class="data-item" id="exportBtn" role="menuitem">Export backup</button>
-              <button type="button" class="data-item" id="importBtn" role="menuitem">Import backup</button>
-              <button type="button" class="data-item danger" id="clearBtn" role="menuitem">Clear data</button>
-            </div>
-            <input type="file" id="importFile" accept="application/json,.json" hidden>
-          </div>
-        </div>
+          <button type="button" class="btn btn-danger btn-sm" id="clearBtn">Clear</button>
       </header>
 
       <main class="workspace">
         <div class="confirm-banner" id="clearConfirm" hidden>
-          <span>Reset all saved values, active timer, cooldowns, and drift logs?</span>
+          <span>Reset all saved values, the active timer, and cooldowns?</span>
           <div class="confirm-actions">
             <button type="button" class="btn btn-danger btn-sm" id="clearYes">Yes, clear</button>
             <button type="button" class="btn btn-ghost btn-sm" id="clearNo">Cancel</button>
-          </div>
-        </div>
-
-        <div class="confirm-banner" id="importConfirm" hidden>
-          <span id="importMsg"></span>
-          <div class="confirm-actions">
-            <button type="button" class="btn btn-primary btn-sm" id="importYes">Yes, replace</button>
-            <button type="button" class="btn btn-ghost btn-sm" id="importNo">Cancel</button>
           </div>
         </div>
 
@@ -1384,7 +1241,7 @@ Game preset dropdown, If I come back in panel, Reset button, minutes on cooldown
             <div class="hero-content">
               <div class="hero-eyebrow">
                 <span class="eyebrow-text" id="lbl">Ready when you are</span>
-                <span class="next-tick-chip tnum" id="nextTickChip" hidden><i class="nt-dot" aria-hidden="true"></i><span class="nt-lbl">Next +1 in</span><b id="nextTickVal">--:--</b></span>
+                <span class="next-tick-chip tnum" id="nextTickChip" hidden><i class="nt-dot" aria-hidden="true"></i><span class="nt-lbl">Replenish in</span><b id="nextTickVal">--:--</b></span>
               </div>
 
               <p class="countdown tnum" id="countdown">--:--:--</p>
@@ -1401,16 +1258,16 @@ Game preset dropdown, If I come back in panel, Reset button, minutes on cooldown
               <div class="craft disabled" id="craftBox" aria-label="Quick energy adjustment">
                 <div class="craft-head">
                   <span class="qadj-title">Adjust</span>
-                  <span class="craft-use"><span class="craft-use-lbl">Use</span><span class="craft-amt tnum" id="craftAmt">0</span><span class="craft-resin" id="craftResin"></span></span>
-                  <span class="craft-now tnum"><span class="craft-now-wrap">Now <b id="craftNow">--</b> / <span id="craftMax">200</span><span id="craftFlt"></span></span><span class="craft-after" id="craftAfter"></span></span>
+                  <span class="craft-use"><span class="craft-use-lbl">Use</span><span class="craft-amt tnum" id="craftAmt">0</span><span class="craft-resin" id="craftResin">Resin</span></span>
+                  <span class="craft-now tnum"><span class="craft-now-wrap">Now <b id="craftNow">--</b> / <span id="craftMax">200</span><span id="craftFlt"></span></span></span>
                 </div>
                 <div class="craft-slide">
                   <input id="craftSl" type="range" min="0" max="200" step="20" value="0" aria-label="Energy to spend" disabled>
                   <div class="craft-ticks" id="craftTicks" aria-hidden="true"></div>
                 </div>
-                <div class="craft-status"><span id="craftStatus">Drag the slider, then Confirm.</span><button type="button" class="btn btn-ghost btn-sm" id="craftUndo" hidden title="Undo last adjustment"><svg class="ico" viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M9 14 4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Undo</button></div>
+                <div class="craft-status"><span id="craftStatus">Drag the slider, then Confirm.</span><button type="button" class="btn btn-sm craft-boss" id="craftBoss" disabled title="Discounted weekly boss cost (first three per week)">Weekly boss &minus;30</button><button type="button" class="btn btn-ghost btn-sm" id="craftUndo" hidden title="Undo last adjustment"><svg class="ico" viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M9 14 4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Undo</button></div>
                 <div class="craft-actions">
-                  <button type="button" class="btn btn-aqua" id="craftAdd" disabled>Add resin<svg class="ico" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M20.2 14.6A8.5 8.5 0 0 1 9.4 3.8a8.5 8.5 0 1 0 10.8 10.8z" fill="currentColor"/></svg><small>+60</small></button>
+                  <button type="button" class="btn btn-aqua" id="craftAdd" disabled>Add resin<svg class="ico moon" viewBox="0 0 24 24" width="21" height="21" aria-hidden="true"><defs><linearGradient id="moonGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".5" stop-color="#cfe3ff"/><stop offset="1" stop-color="#b9a8ff"/></linearGradient></defs><path d="M20.2 14.6A8.5 8.5 0 0 1 9.4 3.8a8.5 8.5 0 1 0 10.8 10.8z" fill="url(#moonGrad)"/></svg><small>+60</small></button>
                   <button type="button" class="btn btn-primary" id="craftOk" disabled><svg class="ico" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Confirm</button>
                 </div>
               </div>
@@ -1430,6 +1287,7 @@ Game preset dropdown, If I come back in panel, Reset button, minutes on cooldown
                 <div class="qadj-sub">
                   <div class="preset-chips">
                     <button type="button" class="chip" data-preset="20">20</button>
+                    <button type="button" class="chip" data-preset="30">30</button>
                     <button type="button" class="chip" data-preset="40">40</button>
                     <button type="button" class="chip" data-preset="60">60</button>
                   </div>
@@ -1484,7 +1342,7 @@ Game preset dropdown, If I come back in panel, Reset button, minutes on cooldown
                 </div>
                 <div>
                   <h2 class="panel-title" id="in-h">Initial Setup (Once)</h2>
-                  <p class="panel-sub">Sets both your live clock &amp; Drift Lab Baseline #0.</p>
+                  <p class="panel-sub">Starts your live clock from these values.</p>
                 </div>
               </div>
             </div>
@@ -1525,12 +1383,12 @@ Game preset dropdown, If I come back in panel, Reset button, minutes on cooldown
             </div>
 
             <button class="btn btn-primary" id="calcBtn" type="button" style="width:100%; height:46px;">
-              Calculate &amp; Set Baseline
+              Calculate
             </button>
 
             <div class="dirty-banner" id="dirty" hidden>
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
-              <span>Setup modified. Press Calculate to reset baseline (or use Quick Adjust for spends).</span>
+              <span>Setup modified. Press Calculate to apply the changes (or use Quick Adjust for spends).</span>
             </div>
           </section>
 
@@ -1539,11 +1397,11 @@ Game preset dropdown, If I come back in panel, Reset button, minutes on cooldown
             <div class="panel-head">
               <div class="panel-title-wrap">
                 <div class="panel-icon" aria-hidden="true">
-                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 3c1 3 2 4.5 4 5.5M20 3c-1 3-2 4.5-4 5.5"/><path d="M5 11a7 7 0 0 1 14 0v3a7 7 0 0 1-14 0z"/><path d="M9 11.5l1.5 1M15 11.5l-1.5 1"/><path d="M9 17.5l1 1.5 1-1.5 1 1.5 1-1.5 1 1.5"/></svg>
                 </div>
                 <div>
                   <h2 class="panel-title" id="runs-h">Stage Run Schedule</h2>
-                  <p class="panel-sub">When you'll have enough energy for each run (up to 10).</p>
+                  <p class="panel-sub">When you'll have enough energy for each run.</p>
                 </div>
               </div>
             </div>
@@ -1593,7 +1451,7 @@ Game preset dropdown, If I come back in panel, Reset button, minutes on cooldown
             <div class="field">
               <label for="cdHours">Hours</label>
               <div class="input-wrap">
-                <input id="cdHours" class="has-unit" type="number" min="0" max="999" step="1" value="48" inputmode="numeric">
+                <input id="cdHours" class="has-unit" type="number" min="0" max="23" step="1" value="0" inputmode="numeric">
                 <span class="input-unit">h</span>
               </div>
             </div>
@@ -1604,109 +1462,6 @@ Game preset dropdown, If I come back in panel, Reset button, minutes on cooldown
           <div class="cd-grid" id="cdList"></div>
         </section>
 
-        <!-- ==================== DRIFT LAB / BUG EVIDENCE ==================== -->
-        <section class="panel" id="secAudit" aria-labelledby="audit-h">
-          <div class="panel-head">
-            <div class="panel-title-wrap">
-              <div class="panel-icon aqua" aria-hidden="true">
-                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
-              </div>
-              <div>
-                <h2 class="panel-title" id="audit-h">Timer Drift &amp; Bug Evidence Lab</h2>
-                <p class="panel-sub" id="auditHeaderSub">Baseline starts automatically when you press Calculate.</p>
-              </div>
-            </div>
-
-            <div style="display:flex; flex-wrap:wrap; gap:8px;">
-              <button type="button" class="btn btn-aqua btn-sm" id="copyReportBtn" disabled>Copy Bug Report</button>
-              <button type="button" class="btn btn-ghost btn-sm" id="exportJsonBtn" disabled>Export JSON</button>
-              <button type="button" class="btn btn-danger btn-sm" id="resetAuditBtn" hidden>Clear Logs</button>
-            </div>
-          </div>
-
-          <div class="warn-box amber" id="capWarnBox" hidden style="margin-bottom:16px;"></div>
-
-          <div class="aud-how"><div><b>1</b><span>Press <em>Calculate</em> once. The page starts its own 8-minute rhythm as the baseline.</span></div><div><b>2</b><span>Read the game’s <em>Replenish in</em> time and press <em>Snap Now</em> the instant you see it, then type MM:SS.</span></div><div><b>3</b><span>The page shows how far the game is from the baseline over time. Copy the report to share.</span></div></div>
-
-          <div class="audit-ref-bar">
-            <div class="audit-stat">
-              <div class="audit-stat-lbl">Real Clock Now</div>
-              <div class="audit-stat-val tnum" id="audWallClock">--:--:--</div>
-              <div class="audit-stat-sub" id="audElapsed">Elapsed: --</div>
-            </div>
-            <div class="audit-stat">
-              <div class="audit-stat-lbl">Expected (Read-Only)</div>
-              <div class="audit-stat-val tnum" id="audExpected">-- / --:--</div>
-              <div class="audit-stat-sub" id="audAdjCount">Quick Adjusts: 0</div>
-            </div>
-            <div class="audit-stat">
-              <div class="audit-stat-lbl">Cumulative Drift</div>
-              <div class="audit-stat-val tnum" id="audLastPhase">--</div>
-              <div class="audit-stat-sub" id="audLastStep">Step Δ: --</div>
-            </div>
-            <div class="audit-stat">
-              <div class="audit-stat-lbl">Drift Rate</div>
-              <div class="audit-stat-val tnum" id="audRate">--</div>
-              <div class="audit-stat-sub" id="audPerDay">Est. -- / 24h</div>
-            </div>
-          </div>
-
-          <!-- Zero-Delay Snap + Fast Single-Box Entry -->
-          <div class="audit-check-box" id="auditFormBox">
-            <div class="snap-strip" id="snapStrip">
-              <span id="snapStatusText">Tap <b>Snap Now</b> (or start typing in MM:SS) the instant you read the game clock — eliminates typing delay.</span>
-              <button type="button" class="btn btn-ghost btn-sm" id="clearSnapBtn" hidden>Reset Snap</button>
-            </div>
-
-            <div class="audit-check-grid">
-              <button type="button" class="btn btn-aqua" id="snapBtn" disabled style="height:44px;">Snap Now</button>
-
-              <div class="field">
-                <label for="obsMMSS">Game MM:SS <span id="obsPreview">--:--</span></label>
-                <input id="obsMMSS" type="text" placeholder="542 or 5:42" inputmode="numeric" maxlength="6" autocomplete="off">
-              </div>
-
-              <div class="field field-note">
-                <label for="obsNote">Note <span>Optional</span></label>
-                <input id="obsNote" type="text" maxlength="80" placeholder="e.g. After spending 40, teleport, relog">
-              </div>
-
-              <button type="button" class="btn btn-primary" id="recordCheckBtn" disabled style="height:44px;">Record Check</button>
-            </div>
-
-            <div class="toast-inline" id="auditMsg" role="status"></div>
-          </div>
-
-          <div class="chart-box" id="chartBox" hidden>
-            <div class="chart-head">
-              <span><b>Drift Trajectory</b> (cumulative seconds behind real clock)</span>
-              <div class="chart-legend">
-                <span><i style="background:var(--aqua);"></i>Observed Drift</span>
-                <span><i style="background:var(--gold);"></i>0s Reference</span>
-              </div>
-            </div>
-            <svg id="driftSvg" viewBox="0 0 600 150" preserveAspectRatio="none" role="img" aria-label="Drift trajectory chart"></svg>
-          </div>
-
-          <div class="table-wrap audit-table-wrap">
-            <table>
-              <thead>
-                <tr>
-                  <th>#</th>
-                  <th>Timestamp</th>
-                  <th>Event / Note</th>
-                  <th class="r">Expected</th>
-                  <th class="r">Observed</th>
-                  <th class="r">Step Δ</th>
-                  <th class="r">Total Drift</th>
-                </tr>
-              </thead>
-              <tbody id="auditBody" class="tnum"></tbody>
-            </table>
-          </div>
-
-          <div class="audit-cards" id="auditCards"></div>
-        </section>
       </main>
     </div>
   </div>
@@ -1731,11 +1486,6 @@ Game preset dropdown, If I come back in panel, Reset button, minutes on cooldown
       <span>Timers</span>
       <span class="bnav-badge tnum" id="bnavCdBadge" data-count="0">0</span>
     </button>
-    <button type="button" class="bnav-item" data-view="audit">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
-      <span>Drift</span>
-      <span class="bnav-badge tnum" id="bnavAuditBadge" data-count="0">0</span>
-    </button>
   </nav>
 
 <script>
@@ -1747,7 +1497,7 @@ Game preset dropdown, If I come back in panel, Reset button, minutes on cooldown
   var inputIds = ['max', 'per', 'cur', 'nextCal', 'cost'];
   var STORE = 'stamina-calc-v3';
   var COOLDOWN_STORE = 'stamina-cooldowns-v1';
-  var AUDIT_STORE = 'stamina-audit-v1';
+  var LEGACY_AUDIT_STORE = 'stamina-audit-v1';   // removed Drift Lab data; deleted on load
   var MAX_RUNS = 10;
 
   var S = null;
@@ -1756,16 +1506,12 @@ Game preset dropdown, If I come back in panel, Reset button, minutes on cooldown
   var runsCache = '';
   var cooldowns = [];
   var cdStructKey = '';
-  var audit = null;       // { startAt, max, perMin, baseCur, baseNextSec, hitCap, hitCapAt, logs: [] }
-  var auditCacheKey = '';
-  var snap = null;        // { ts, expEnergy, expNextSec }
 
   var VIEW_TITLES = {
     overview: 'Recovery Overview',
     calculator: 'Recovery Timer',
     schedule: 'Stage Run Schedule',
-    cooldowns: 'Cooldown Timers',
-    audit: 'Drift & Bug Evidence Lab'
+    cooldowns: 'Cooldown Timers'
   };
 
   /* ---------- Utilities ---------- */
@@ -1810,24 +1556,6 @@ Game preset dropdown, If I come back in panel, Reset button, minutes on cooldown
     return (d > 0 ? d + 'd ' : '') + pad(h) + ':' + pad(m) + ':' + pad(s);
   }
 
-  function fmtMMSS(totalSec){
-    totalSec = Math.max(0, Math.round(totalSec));
-    var m = Math.floor(totalSec / 60);
-    var s = totalSec % 60;
-    return pad(m) + ':' + pad(s);
-  }
-
-  function fmtSignedSec(sec){
-    sec = Math.round(sec);
-    if(sec === 0) return '0s';
-    var sign = sec > 0 ? '+' : '−';
-    var abs = Math.abs(sec);
-    if(abs < 60) return sign + abs + 's';
-    var m = Math.floor(abs / 60);
-    var s = abs % 60;
-    return sign + m + 'm ' + pad(s) + 's';
-  }
-
   function fmtShort(totalSec){
     totalSec = Math.max(0, Math.round(totalSec));
     var d = Math.floor(totalSec / 86400);
@@ -1848,21 +1576,6 @@ Game preset dropdown, If I come back in panel, Reset button, minutes on cooldown
         hour: '2-digit', minute: '2-digit', hourCycle: 'h23'
       });
     }catch(e){ return d.toString(); }
-  }
-
-  function fmtExactTime(ts){
-    var d = new Date(ts);
-    return pad(d.getHours()) + ':' + pad(d.getMinutes()) + ':' + pad(d.getSeconds());
-  }
-
-  function fmtIsoLocal(ts){
-    var d = new Date(ts);
-    var offMin = -d.getTimezoneOffset();
-    var sign = offMin >= 0 ? '+' : '-';
-    var absM = Math.abs(offMin);
-    var tz = 'UTC' + sign + pad(Math.floor(absM / 60)) + ':' + pad(absM % 60);
-    return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()) +
-      ' ' + fmtExactTime(ts) + ' (' + tz + ')';
   }
 
   function fmtLong(ts){
@@ -2052,26 +1765,11 @@ Game preset dropdown, If I come back in panel, Reset button, minutes on cooldown
       }
     }catch(e){}
 
-    try{
-      var audRaw = localStorage.getItem(AUDIT_STORE);
-      if(audRaw){
-        var a = JSON.parse(audRaw);
-        if(a && isFinite(a.startAt) && isFinite(a.perMin) && Array.isArray(a.logs)){
-          audit = a;
-        }
-      }
-    }catch(e){}
+    try{ localStorage.removeItem(LEGACY_AUDIT_STORE); }catch(e){}
   }
 
   function saveCooldowns(){
     try{ localStorage.setItem(COOLDOWN_STORE, JSON.stringify(cooldowns)); }catch(e){}
-  }
-
-  function saveAudit(){
-    try{
-      if(audit) localStorage.setItem(AUDIT_STORE, JSON.stringify(audit));
-      else localStorage.removeItem(AUDIT_STORE);
-    }catch(e){}
   }
 
   /* ---------- Core Model ---------- */
@@ -2154,47 +1852,13 @@ Game preset dropdown, If I come back in panel, Reset button, minutes on cooldown
       sig: sig()
     };
     undoState = null;
-    snap = null;
     runsCache = '';
     save();
 
-    // Automatically establish Drift Lab Baseline #0 from Calculate
-    if(cur < max){
-      var nextSec = Math.round(msToNextPoint(now) / 1000);
-      audit = {
-        startAt: now,
-        max: max,
-        perMin: perMin,
-        baseCur: Math.floor(cur),
-        baseNextSec: nextSec,
-        hitCap: false,
-        hitCapAt: null,
-        logs: [{
-          id: 'base-' + now,
-          type: 'baseline',
-          idx: 0,
-          ts: now,
-          elapsedSec: 0,
-          tag: 'Baseline #0',
-          note: calRaw ? ('Calibrated at ' + fmtMMSS(nextSec)) : 'Started at full interval',
-          expEnergy: Math.floor(cur),
-          expNextSec: nextSec,
-          obsEnergy: Math.floor(cur),
-          obsNextSec: nextSec,
-          stepDriftSec: 0,
-          phaseDriftSec: 0
-        }]
-      };
-    } else {
-      audit = null;
-    }
-    auditCacheKey = '';
-    saveAudit();
-    updateSnapUI();
     update();
     var ae = document.activeElement;
     if(ae && $('secConfig').contains(ae)) ae.blur();
-    say('Timer started & Drift Baseline #0 anchored.');
+    say('Timer started.');
   }
 
   /* ---------- Quick Energy Adjust ---------- */
@@ -2226,10 +1890,7 @@ Game preset dropdown, If I come back in panel, Reset button, minutes on cooldown
     var ms = perMs();
     var undoPrev = {
       calc: JSON.parse(JSON.stringify(S)),
-      curField: $('cur').value,
-      auditHadHitCap: audit ? !!audit.hitCap : false,
-      auditHitCapAt: audit ? audit.hitCapAt : null,
-      addedAuditAdjId: null
+      curField: $('cur').value
     };
 
     var wasFull = (S.cur >= S.max) || (rawEnergy(now) >= S.max);
@@ -2260,36 +1921,6 @@ Game preset dropdown, If I come back in panel, Reset button, minutes on cooldown
       S.sig = sig();
     }
 
-    // Log Quick Adjust neutrally in Drift Audit (never claims "sealed" — awaits next Check!)
-    if(audit){
-      var hitBoundary = wasFull || (nextCur >= S.max);
-      if(hitBoundary && !audit.hitCap){
-        audit.hitCap = true;
-        audit.hitCapAt = now;
-      }
-      var adjId = 'adj-' + now + '-' + Math.floor(Math.random() * 10000);
-      var nextSecNow = nextCur >= S.max ? 0 : Math.round(msToNextPoint(now) / 1000);
-      audit.logs.push({
-        id: adjId,
-        type: 'adjust',
-        idx: null,
-        ts: now,
-        elapsedSec: Math.max(0, Math.round((now - audit.startAt) / 1000)),
-        tag: delta < 0 ? ('Spend ' + delta) : ('Add +' + delta),
-        note: 'Energy ' + liveBefore + ' → ' + nextCur + (hitBoundary ? ' (hit cap)' : ''),
-        expEnergy: nextCur,
-        expNextSec: nextSecNow,
-        obsEnergy: null,
-        obsNextSec: null,
-        stepDriftSec: null,
-        phaseDriftSec: null,
-        delta: delta
-      });
-      undoPrev.addedAuditAdjId = adjId;
-      auditCacheKey = '';
-      saveAudit();
-    }
-
     undoPrev.label = liveBefore + ' → ' + nextCur;
     undoState = undoPrev;
     runsCache = '';
@@ -2300,8 +1931,8 @@ Game preset dropdown, If I come back in panel, Reset button, minutes on cooldown
     var note = (wasFull && nextCur < S.max)
       ? ' · new cycle from full'
       : (nextCur >= S.max ? ' · at max cap' : ' · reference updated');
-    adjNote(verb + ' (' + liveBefore + ' → ' + nextCur + ')' + note + '.', delta < 0 ? '#ffd27a' : 'var(--aqua)');
-    craftBump(delta < 0 ? '−' + amt : '+' + amt);
+    adjNote(verb + ' (' + liveBefore + ' → ' + nextCur + ')' + note + '.', delta < 0 ? '#ff5c66' : '#3fd987');
+    craftBump(delta < 0 ? '−' + amt : '+' + amt, delta < 0 ? 'neg' : 'pos');
   }
 
   // Status text: inside the desktop box on wide screens, the inline toast on phones
@@ -2311,9 +1942,11 @@ Game preset dropdown, If I come back in panel, Reset button, minutes on cooldown
     } else say(text);
   }
 
-  function craftBump(txt){
-    var e = $('craftNow'); e.classList.remove('craft-pop'); void e.offsetWidth; e.classList.add('craft-pop');
-    var f = $('craftFlt'); f.innerHTML = '<span class="craft-fl">' + txt + '</span>';
+  function craftBump(txt, tone){
+    var e = $('craftNow'); e.classList.remove('craft-pop');
+    e.style.setProperty('--pc', tone === 'neg' ? '#ff5c66' : tone === 'pos' ? '#3fd987' : '#d5d3dc');
+    void e.offsetWidth; e.classList.add('craft-pop');
+    var f = $('craftFlt'); f.innerHTML = '<span class="craft-fl ' + (tone || '') + '">' + txt + '</span>';
     clearTimeout(f._t); f._t = setTimeout(function(){ f.innerHTML = ''; }, 950);
   }
 
@@ -2344,13 +1977,11 @@ Game preset dropdown, If I come back in panel, Reset button, minutes on cooldown
     if(+sl.value > avail) sl.value = String(avail);
     var val = +sl.value;
     $('craftBox').classList.toggle('disabled', !on);
-    sl.disabled = !on; $('craftAdd').disabled = !on; $('craftOk').disabled = !on;
+    sl.disabled = !on; $('craftAdd').disabled = !on; $('craftBoss').disabled = !on; $('craftOk').disabled = !on;
     $('craftUndo').hidden = !(on && undoState);
     $('craftNow').textContent = on ? live : '--';
     $('craftMax').textContent = on ? S.max : $('max').value || '200';
     $('craftAmt').textContent = val;
-    $('craftResin').textContent = (val > 0 && val % 60 === 0) ? (val / 60) + ' resin' : '';
-    $('craftAfter').textContent = on ? live + ' → ' + Math.max(0, live - val) : '';
     sl.style.setProperty('--p', (val / rmax * 100) + '%');
     sl.style.setProperty('--a', (avail / rmax * 100) + '%');
     var ticks = $('craftTicks').children;
@@ -2364,19 +1995,11 @@ Game preset dropdown, If I come back in panel, Reset button, minutes on cooldown
     S = u.calc;
     $('cur').value = u.curField;
 
-    if(audit && u.addedAuditAdjId){
-      audit.logs = audit.logs.filter(function(l){ return l.id !== u.addedAuditAdjId; });
-      audit.hitCap = u.auditHadHitCap;
-      audit.hitCapAt = u.auditHitCapAt;
-      auditCacheKey = '';
-      saveAudit();
-    }
-
     runsCache = '';
     save();
     update();
     adjNote('Reverted adjustment (' + u.label.split(' → ').reverse().join(' → ') + ').', 'var(--muted)');
-    craftBump('↶');
+    craftBump('↶', 'mute');
   }
 
   /* ---------- Cooldown Timers ---------- */
@@ -2392,6 +2015,8 @@ Game preset dropdown, If I come back in panel, Reset button, minutes on cooldown
     var name = $('cdName').value.trim();
     var d = Math.max(0, Math.floor(num('cdDays', 0)));
     var h = Math.max(0, Math.floor(num('cdHours', 0)));
+    d += Math.floor(h / 24); h = h % 24;
+    $('cdDays').value = d; $('cdHours').value = h;
 
     if(!name){
       warnEl.hidden = false;
@@ -2547,465 +2172,6 @@ Game preset dropdown, If I come back in panel, Reset button, minutes on cooldown
     }
   }
 
-  /* ---------- Drift Lab (Zero-Delay Snap & Unwrapped Drift) ---------- */
-  function captureSnap(focusInput){
-    if(!audit || !S) return;
-    var now = Date.now();
-    snap = {
-      ts: now,
-      expEnergy: Math.floor(rawEnergy(now)),
-      expNextSec: Math.round(msToNextPoint(now) / 1000)
-    };
-    updateSnapUI();
-    if(focusInput) $('obsMMSS').focus();
-  }
-
-  function clearSnap(){
-    snap = null;
-    updateSnapUI();
-  }
-
-  function updateSnapUI(){
-    var strip = $('snapStrip');
-    var txt = $('snapStatusText');
-    var clr = $('clearSnapBtn');
-    if(snap){
-      strip.classList.add('snapped');
-      txt.innerHTML = 'Snapped at <b>' + fmtExactTime(snap.ts) + '</b> · Expected at snap: <b>' + snap.expEnergy + ' (' + fmtMMSS(snap.expNextSec) + ')</b>';
-      clr.hidden = false;
-    } else {
-      strip.classList.remove('snapped');
-      txt.innerHTML = 'Tap <b>Snap Now</b> (or start typing in MM:SS) the instant you read the game clock — eliminates typing delay.';
-      clr.hidden = true;
-    }
-
-    var P = S ? Math.round(S.perMin * 60) : 480;
-    var parsed = parseMMSS($('obsMMSS').value, P);
-    $('obsPreview').textContent = parsed === null ? '--:--' : fmtMMSS(parsed);
-  }
-
-  function recordAuditCheck(){
-    if(!audit || !S){
-      say('Press Calculate & Set Baseline first.', 'auditMsg');
-      return;
-    }
-
-    var P = Math.round(S.perMin * 60);
-    var obsNextSec = parseMMSS($('obsMMSS').value, P);
-    if(obsNextSec === null){
-      say('Enter valid Game MM:SS (e.g. 542 or 5:42, seconds 00–59).', 'auditMsg');
-      $('obsMMSS').focus();
-      return;
-    }
-
-    // Use snapped timestamp if captured, otherwise current moment
-    var refTs = snap ? snap.ts : Date.now();
-    var expEnergy = snap ? snap.expEnergy : Math.floor(rawEnergy(refTs));
-    var expNextSec = snap ? snap.expNextSec : Math.round(msToNextPoint(refTs) / 1000);
-
-    // Unwrap modular phase difference relative to previous measurement so multi-minute cumulative drift never flips sign
-    var measures = audit.logs.filter(function(l){ return l.type === 'baseline' || l.type === 'check'; });
-    var prevDrift = measures.length ? measures[measures.length - 1].phaseDriftSec : 0;
-
-    var rawMod = ((obsNextSec - expNextSec) % P + P) % P;
-    var k = Math.round((prevDrift - rawMod) / P);
-    var unwrappedDrift = Math.round(rawMod + k * P);
-    var stepDrift = unwrappedDrift - prevDrift;
-
-    var checkNum = audit.logs.filter(function(l){ return l.type === 'check'; }).length + 1;
-    var entry = {
-      id: 'chk-' + refTs + '-' + Math.floor(Math.random() * 10000),
-      type: 'check',
-      idx: checkNum,
-      ts: refTs,
-      elapsedSec: Math.max(0, Math.round((refTs - audit.startAt) / 1000)),
-      tag: 'Check #' + checkNum,
-      note: $('obsNote').value.trim(),
-      expEnergy: expEnergy,
-      expNextSec: expNextSec,
-      obsEnergy: expEnergy,
-      obsNextSec: obsNextSec,
-      stepDriftSec: stepDrift,
-      phaseDriftSec: unwrappedDrift
-    };
-
-    audit.logs.push(entry);
-    $('obsMMSS').value = '';
-    $('obsNote').value = '';
-    snap = null;
-    auditCacheKey = '';
-    saveAudit();
-    updateSnapUI();
-    renderAudit(Date.now());
-    say('Recorded Check #' + entry.idx + ' · Drift: ' + fmtSignedSec(entry.phaseDriftSec) + ' (Step ' + fmtSignedSec(entry.stepDriftSec) + ').', 'auditMsg');
-  }
-
-  function driftClass(sec){
-    var a = Math.abs(sec);
-    if(a === 0) return 'zero';
-    if(a <= 3) return 'warn';
-    return 'bad';
-  }
-
-  function drawDriftChart(checkPoints){
-    var box = $('chartBox');
-    var svg = $('driftSvg');
-    if(checkPoints.length < 2){
-      box.hidden = true;
-      return;
-    }
-    box.hidden = false;
-    svg.innerHTML = '';
-
-    var W = 600, H = 150, PL = 42, PR = 14, PT = 16, PB = 22;
-    var IW = W - PL - PR, IH = H - PT - PB;
-
-    var maxT = Math.max(1, checkPoints[checkPoints.length - 1].elapsedSec);
-    var minY = 0, maxY = 0;
-    checkPoints.forEach(function(l){
-      if(l.phaseDriftSec < minY) minY = l.phaseDriftSec;
-      if(l.phaseDriftSec > maxY) maxY = l.phaseDriftSec;
-    });
-    if(minY === maxY){ minY -= 5; maxY += 5; }
-    else {
-      var padY = Math.max(2, Math.ceil((maxY - minY) * 0.18));
-      minY -= padY;
-      maxY += padY;
-    }
-
-    function xPos(t){ return PL + (t / maxT) * IW; }
-    function yPos(v){ return PT + ((maxY - v) / (maxY - minY)) * IH; }
-
-    function addEl(name, attrs){
-      var el = document.createElementNS(NS, name);
-      for(var k in attrs) el.setAttribute(k, attrs[k]);
-      svg.appendChild(el);
-      return el;
-    }
-
-    var y0 = yPos(0);
-    addEl('line', {
-      x1: PL, y1: y0.toFixed(1), x2: W - PR, y2: y0.toFixed(1),
-      stroke: '#e9c77b', 'stroke-opacity': '0.45', 'stroke-width': '1', 'stroke-dasharray': '4 4'
-    });
-
-    [maxY, 0, minY].forEach(function(val){
-      var t = addEl('text', {
-        x: PL - 6, y: yPos(val).toFixed(1),
-        fill: '#93929d', 'font-size': '10', 'text-anchor': 'end', 'dominant-baseline': 'central'
-      });
-      t.textContent = (val > 0 ? '+' : '') + Math.round(val) + 's';
-    });
-
-    var pts = checkPoints.map(function(l){ return xPos(l.elapsedSec).toFixed(1) + ',' + yPos(l.phaseDriftSec).toFixed(1); });
-    addEl('polyline', {
-      fill: 'none', stroke: '#8fe3ff', 'stroke-width': '2.2',
-      'stroke-linecap': 'round', 'stroke-linejoin': 'round',
-      points: pts.join(' ')
-    });
-
-    checkPoints.forEach(function(l){
-      addEl('circle', {
-        cx: xPos(l.elapsedSec).toFixed(1), cy: yPos(l.phaseDriftSec).toFixed(1),
-        r: l.type === 'baseline' ? '3.5' : '4.2',
-        fill: l.phaseDriftSec === 0 ? '#86efac' : '#ff8fa3',
-        stroke: '#0c0c10', 'stroke-width': '1.5'
-      });
-    });
-
-    var xl = addEl('text', { x: W - PR, y: H - 5, fill: '#93929d', 'font-size': '10', 'text-anchor': 'end' });
-    xl.textContent = 'Elapsed: ' + fmtShort(maxT);
-  }
-
-  function renderAudit(now){
-    $('audWallClock').textContent = fmtExactTime(now);
-
-    if(audit && S && !audit.hitCap && rawEnergy(now) >= S.max){
-      audit.hitCap = true;
-      audit.hitCapAt = now;
-      saveAudit();
-    }
-
-    if(S){
-      var expE = Math.floor(rawEnergy(now));
-      var expN = Math.round(msToNextPoint(now) / 1000);
-      $('audExpected').textContent = expE + ' · ' + fmtMMSS(expN);
-    } else {
-      $('audExpected').textContent = '-- · --:--';
-    }
-
-    var checkLogs = audit ? audit.logs.filter(function(l){ return l.type === 'check'; }) : [];
-    var adjLogs = audit ? audit.logs.filter(function(l){ return l.type === 'adjust'; }) : [];
-    var checkCountStr = String(checkLogs.length);
-    $('navAuditBadge').textContent = checkCountStr;
-    $('bnavAuditBadge').textContent = checkCountStr;
-    $('bnavAuditBadge').setAttribute('data-count', checkCountStr);
-
-    var hasAudit = !!(audit && audit.logs.length);
-    $('snapBtn').disabled = !hasAudit;
-    $('recordCheckBtn').disabled = !hasAudit;
-    $('copyReportBtn').disabled = !hasAudit;
-    $('exportJsonBtn').disabled = !hasAudit;
-    $('resetAuditBtn').hidden = !hasAudit;
-    $('audAdjCount').textContent = 'Quick Adjusts: ' + adjLogs.length;
-
-    var capBox = $('capWarnBox');
-    if(hasAudit && audit.hitCap){
-      capBox.hidden = false;
-      capBox.textContent = 'Energy reached maximum cap at ' + fmtExactTime(audit.hitCapAt || now) + '. In-game recovery paused at cap, so checks after this time reflect cap reset.';
-    } else {
-      capBox.hidden = true;
-    }
-
-    if(!hasAudit){
-      $('auditHeaderSub').textContent = 'Set Initial Setup once and press Calculate — Baseline #0 starts automatically.';
-      $('audElapsed').textContent = 'Elapsed: --';
-      $('audLastPhase').textContent = '--';
-      $('audLastPhase').style.color = '';
-      $('audLastStep').textContent = 'Step Δ: --';
-      $('audRate').textContent = '--';
-      $('audPerDay').textContent = 'Est. -- / 24h';
-      $('chartBox').hidden = true;
-      $('auditBody').innerHTML = '<tr><td colspan="7" class="empty-cell">No audit session yet. Press Calculate &amp; Set Baseline to start tracking.</td></tr>';
-      $('auditCards').innerHTML = '<div class="cd-empty">No audit session yet. Press Calculate &amp; Set Baseline to start tracking.</div>';
-      return;
-    }
-
-    var elapsedTotalSec = Math.max(0, Math.round((now - audit.startAt) / 1000));
-    $('auditHeaderSub').textContent =
-      'Baseline #' + audit.baseCur + '/' + audit.max + ' (' + fmtMMSS(audit.baseNextSec) + ') started ' +
-      fmtIsoLocal(audit.startAt) + (audit.hitCap ? ' · Hit Cap' : ' · Continuous');
-    $('audElapsed').textContent = 'Elapsed: ' + fmtDur(elapsedTotalSec);
-
-    var measurePoints = audit.logs.filter(function(l){ return l.type === 'baseline' || l.type === 'check'; });
-    var latestMeasure = measurePoints[measurePoints.length - 1];
-    $('audLastPhase').textContent = fmtSignedSec(latestMeasure.phaseDriftSec);
-    $('audLastPhase').style.color = latestMeasure.phaseDriftSec === 0 ? 'var(--mint)' : 'var(--rose)';
-    $('audLastStep').textContent = 'Step Δ: ' + fmtSignedSec(latestMeasure.stepDriftSec);
-
-    if(latestMeasure.elapsedSec >= 60){
-      var ratePerHr = (latestMeasure.phaseDriftSec / (latestMeasure.elapsedSec / 3600));
-      var ratePerDay = ratePerHr * 24;
-      $('audRate').textContent = (ratePerHr >= 0 ? '+' : '') + ratePerHr.toFixed(1) + ' s/hr';
-      $('audPerDay').textContent = 'Est. ' + fmtSignedSec(ratePerDay) + ' / 24h';
-    } else {
-      $('audRate').textContent = 'Need ≥1m';
-      $('audPerDay').textContent = 'Check later for rate';
-    }
-
-    var key = audit.startAt + ':' + audit.logs.length + ':' + (audit.hitCap ? '1' : '0');
-    if(key === auditCacheKey) return;
-    auditCacheKey = key;
-
-    drawDriftChart(measurePoints);
-
-    var tbody = $('auditBody');
-    tbody.innerHTML = '';
-    var cards = $('auditCards');
-    cards.innerHTML = '';
-
-    audit.logs.forEach(function(l){
-      var isAdj = l.type === 'adjust';
-      var cls = isAdj ? '' : driftClass(l.phaseDriftSec);
-      var stepCls = isAdj ? '' : driftClass(l.stepDriftSec);
-
-      var tr = document.createElement('tr');
-      var tdIdx = document.createElement('td');
-      var bdg = document.createElement('span');
-      bdg.className = 'run-badge' + (isAdj ? ' adj' : '');
-      bdg.textContent = isAdj ? 'ADJ' : ('#' + l.idx);
-      tdIdx.appendChild(bdg);
-
-      var tdTime = document.createElement('td');
-      tdTime.textContent = fmtExactTime(l.ts) + ' (+' + fmtShort(l.elapsedSec) + ')';
-
-      var tdEv = document.createElement('td');
-      var tagEl = document.createElement('span');
-      tagEl.className = 'ev-tag';
-      tagEl.textContent = l.tag;
-      tdEv.appendChild(tagEl);
-      if(l.note){
-        var nt = document.createElement('div');
-        nt.style.fontSize = '11.5px';
-        nt.style.color = 'var(--muted)';
-        nt.style.marginTop = '2px';
-        nt.textContent = l.note;
-        tdEv.appendChild(nt);
-      }
-
-      var tdExp = document.createElement('td');
-      tdExp.className = 'r';
-      tdExp.textContent = isAdj ? '—' : (l.expEnergy + ' · ' + fmtMMSS(l.expNextSec));
-
-      var tdObs = document.createElement('td');
-      tdObs.className = 'r';
-      tdObs.textContent = isAdj ? ('→ ' + l.expEnergy) : fmtMMSS(l.obsNextSec);
-
-      var tdStep = document.createElement('td');
-      tdStep.className = 'r';
-      if(isAdj){
-        var sMut = document.createElement('span');
-        sMut.className = 'drift-muted';
-        sMut.textContent = '—';
-        tdStep.appendChild(sMut);
-      } else {
-        var sPill = document.createElement('span');
-        sPill.className = 'drift-pill ' + stepCls;
-        sPill.textContent = fmtSignedSec(l.stepDriftSec);
-        tdStep.appendChild(sPill);
-      }
-
-      var tdTot = document.createElement('td');
-      tdTot.className = 'r';
-      if(isAdj){
-        var tMut = document.createElement('span');
-        tMut.className = 'drift-muted';
-        tMut.textContent = '—';
-        tdTot.appendChild(tMut);
-      } else {
-        var tPill = document.createElement('span');
-        tPill.className = 'drift-pill ' + cls;
-        tPill.textContent = fmtSignedSec(l.phaseDriftSec);
-        tdTot.appendChild(tPill);
-      }
-
-      tr.appendChild(tdIdx);
-      tr.appendChild(tdTime);
-      tr.appendChild(tdEv);
-      tr.appendChild(tdExp);
-      tr.appendChild(tdObs);
-      tr.appendChild(tdStep);
-      tr.appendChild(tdTot);
-      tbody.appendChild(tr);
-
-      // Mobile Card
-      var mc = document.createElement('div');
-      mc.className = 'audit-mcard';
-
-      var top = document.createElement('div');
-      top.className = 'audit-mcard-top';
-      var tm = document.createElement('span');
-      tm.className = 'audit-mcard-time tnum';
-      tm.textContent = (isAdj ? 'ADJ' : '#' + l.idx) + ' · ' + fmtExactTime(l.ts) + ' (+' + fmtShort(l.elapsedSec) + ')';
-      top.appendChild(tm);
-
-      if(isAdj){
-        var pAdj = document.createElement('span');
-        pAdj.className = 'ev-tag';
-        pAdj.textContent = l.tag;
-        top.appendChild(pAdj);
-      } else {
-        var p2 = document.createElement('span');
-        p2.className = 'drift-pill ' + cls;
-        p2.textContent = 'Drift ' + fmtSignedSec(l.phaseDriftSec);
-        top.appendChild(p2);
-      }
-
-      var evRow = document.createElement('div');
-      evRow.style.fontSize = '12.5px';
-      evRow.style.color = 'var(--muted)';
-      evRow.textContent = isAdj ? l.note : (l.note || l.tag);
-
-      mc.appendChild(top);
-      mc.appendChild(evRow);
-
-      if(!isAdj){
-        var grid = document.createElement('div');
-        grid.className = 'audit-mcard-grid tnum';
-        grid.innerHTML =
-          '<div class="audit-mcard-cell"><span>Expected (at Snap)</span><b></b></div>' +
-          '<div class="audit-mcard-cell"><span>Game Observed</span><b></b></div>';
-        var bs = grid.querySelectorAll('b');
-        bs[0].textContent = l.expEnergy + ' (' + fmtMMSS(l.expNextSec) + ')';
-        bs[1].textContent = fmtMMSS(l.obsNextSec) + ' · Step ' + fmtSignedSec(l.stepDriftSec);
-        mc.appendChild(grid);
-      }
-      cards.appendChild(mc);
-    });
-  }
-
-  function copyBugReport(){
-    if(!audit || !audit.logs.length) return;
-    var logs = audit.logs;
-    var measures = logs.filter(function(l){ return l.type === 'baseline' || l.type === 'check'; });
-    var adjCount = logs.filter(function(l){ return l.type === 'adjust'; }).length;
-    var latest = measures[measures.length - 1];
-
-    var lines = [
-      '### Stamina Recovery Timer Drift Report',
-      '- **Recovery Rule:** 1 point / ' + audit.perMin + ' min (' + Math.round(audit.perMin * 60) + 's), Max Cap: ' + audit.max,
-      '- **Baseline #0:** ' + fmtIsoLocal(audit.startAt) + ' (`' + audit.baseCur + '/' + audit.max + '`, Next +1 in `' + fmtMMSS(audit.baseNextSec) + '`)',
-      '- **Cap Integrity:** ' + (audit.hitCap ? ('Hit max cap at ' + fmtIsoLocal(audit.hitCapAt)) : 'Continuous (Never reached max cap during entire test)'),
-      '- **Energy Changes:** ' + adjCount + ' Quick Adjust events logged',
-      '- **Observation Span:** ' + fmtDur(latest.elapsedSec) + ' (' + (measures.length - 1) + ' verified checks)',
-      '- **Cumulative Drift:** `' + fmtSignedSec(latest.phaseDriftSec) + '` (+ = game timer lagging behind real clock)'
-    ];
-    if(latest.elapsedSec >= 60){
-      var rate = latest.phaseDriftSec / (latest.elapsedSec / 3600);
-      lines.push('- **Estimated Drift Rate:** `' + (rate >= 0 ? '+' : '') + rate.toFixed(2) + ' sec/hour` (`' + fmtSignedSec(rate * 24) + '/day`)');
-    }
-    lines.push('');
-    lines.push('| # | Local Timestamp | Elapsed | Event / Note | Expected (at Snap) | Observed MM:SS | Step Δ | Cumulative Drift |');
-    lines.push('|---:|---|---:|---|---|---|---|---|');
-    logs.forEach(function(l){
-      var isAdj = l.type === 'adjust';
-      var ev = l.tag + (l.note ? ' — ' + l.note.replace(/\|/g, '/') : '');
-      lines.push(
-        '| ' + (isAdj ? 'ADJ' : l.idx) +
-        ' | ' + fmtIsoLocal(l.ts) +
-        ' | +' + fmtDur(l.elapsedSec) +
-        ' | ' + ev +
-        ' | ' + (isAdj ? '—' : (l.expEnergy + ' (`' + fmtMMSS(l.expNextSec) + '`)')) +
-        ' | ' + (isAdj ? ('→ ' + l.expEnergy) : ('`' + fmtMMSS(l.obsNextSec) + '`')) +
-        ' | ' + (isAdj ? '—' : ('`' + fmtSignedSec(l.stepDriftSec) + '`')) +
-        ' | ' + (isAdj ? '—' : ('`' + fmtSignedSec(l.phaseDriftSec) + '`')) + ' |'
-      );
-    });
-
-    var report = lines.join('\n');
-    if(navigator.clipboard && navigator.clipboard.writeText){
-      navigator.clipboard.writeText(report).then(function(){
-        say('Markdown bug report copied to clipboard.', 'auditMsg');
-      }).catch(function(){ fallbackCopy(report); });
-    } else {
-      fallbackCopy(report);
-    }
-  }
-
-  function fallbackCopy(text){
-    var ta = document.createElement('textarea');
-    ta.value = text;
-    ta.style.position = 'fixed';
-    ta.style.opacity = '0';
-    document.body.appendChild(ta);
-    ta.select();
-    try{
-      document.execCommand('copy');
-      say('Bug report copied to clipboard.', 'auditMsg');
-    }catch(e){
-      say('Could not copy automatically. Use Export JSON instead.', 'auditMsg');
-    }
-    ta.remove();
-  }
-
-  function exportAuditJson(){
-    if(!audit) return;
-    var payload = {
-      exportedAt: new Date().toISOString(),
-      timezoneOffsetMinutes: -new Date().getTimezoneOffset(),
-      audit: audit
-    };
-    var blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
-    var a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
-    a.download = 'stamina-drift-evidence-' + Date.now() + '.json';
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    setTimeout(function(){ URL.revokeObjectURL(a.href); }, 4000);
-    say('Evidence JSON downloaded.', 'auditMsg');
-  }
-
   /* ---------- Gauge & Main UI Update ---------- */
   function setGauge(raw, max, hasData){
     var pct = hasData && max > 0 ? Math.min(100, (raw / max) * 100) : 0;
@@ -3029,7 +2195,6 @@ Game preset dropdown, If I come back in panel, Reset button, minutes on cooldown
   function update(){
     var now = Date.now();
     renderCooldowns(now);
-    renderAudit(now);
 
     var dirty = !!(S && S.sig !== sig());
     $('dirty').hidden = !dirty;
@@ -3053,7 +2218,7 @@ Game preset dropdown, If I come back in panel, Reset button, minutes on cooldown
       cdEl.textContent = '--:--:--';
       $('lbl').textContent = 'Ready when you are';
       $('nextTickChip').hidden = true;
-      $('readyMeta').innerHTML = '<span>Enter your starting values once and press <b>Calculate &amp; Set Baseline</b>.</span>';
+      $('readyMeta').innerHTML = '<span>Enter your starting values once and press <b>Calculate</b>.</span>';
       $('warnBox').hidden = true;
 
       pill.className = 'status-pill';
@@ -3113,7 +2278,7 @@ Game preset dropdown, If I come back in panel, Reset button, minutes on cooldown
     } else {
       cdEl.classList.remove('done');
       cdEl.textContent = fmtDur((fullTs - now) / 1000);
-      $('lbl').textContent = 'Time Until Full';
+      $('lbl').textContent = 'Fully replenished';
       $('nextTickChip').hidden = false;
       $('nextTickVal').textContent = fmtDur(nextMs / 1000);
 
@@ -3259,7 +2424,6 @@ Game preset dropdown, If I come back in panel, Reset button, minutes on cooldown
     $('secConfig').hidden = !(view === 'overview' || view === 'calculator');
     $('secSchedule').hidden = !(view === 'overview' || view === 'schedule');
     $('secCooldowns').hidden = !(view === 'overview' || view === 'cooldowns');
-    $('secAudit').hidden = !(view === 'overview' || view === 'audit');
 
     var grid = $('secMainGrid');
     grid.hidden = ($('secConfig').hidden && $('secSchedule').hidden);
@@ -3283,6 +2447,13 @@ Game preset dropdown, If I come back in panel, Reset button, minutes on cooldown
   $('craftUndo').addEventListener('click', undoAdjust);
   $('craftSl').addEventListener('input', function(){ $('craftStatus').style.color = ''; renderCraft(Date.now()); });
   $('craftAdd').addEventListener('click', function(){ adjustBy(1, 60); });
+  $('craftBoss').addEventListener('click', function(){
+    if(!S) return;
+    if(Math.floor(rawEnergy(Date.now())) < 30){
+      var s = $('craftStatus'); s.textContent = 'Not enough energy for a 30 resin boss.'; s.style.color = '#ff9b9b'; return;
+    }
+    adjustBy(-1, 30);
+  });
   function craftConfirm(){
     var val = +$('craftSl').value;
     if(val < 1){ var s = $('craftStatus'); s.textContent = 'Drag the slider to choose how much to use.'; s.style.color = '#ff9b9b'; return; }
@@ -3306,22 +2477,18 @@ Game preset dropdown, If I come back in panel, Reset button, minutes on cooldown
   $('clearBtn').addEventListener('click', function(){
     var nextHidden = !$('clearConfirm').hidden;
     $('clearConfirm').hidden = nextHidden;
-    $('importConfirm').hidden = true;
     if(!nextHidden) window.scrollTo({ top: 0, behavior: 'smooth' });
   });
   $('clearNo').addEventListener('click', function(){ $('clearConfirm').hidden = true; });
   $('clearYes').addEventListener('click', function(){
-    [STORE, 'stamina-calc-v2', COOLDOWN_STORE, AUDIT_STORE].forEach(function(k){
+    [STORE, 'stamina-calc-v2', COOLDOWN_STORE, LEGACY_AUDIT_STORE].forEach(function(k){
       try{ localStorage.removeItem(k); }catch(e){}
     });
     S = null;
     undoState = null;
     cooldowns = [];
-    audit = null;
-    snap = null;
     cdStructKey = '';
     runsCache = '';
-    auditCacheKey = '';
 
     $('max').value = '200';
     $('per').value = '8';
@@ -3329,140 +2496,20 @@ Game preset dropdown, If I come back in panel, Reset button, minutes on cooldown
     $('nextCal').value = '';
     $('cost').value = '40';
     $('adjAmt').value = '';
-    $('obsMMSS').value = '';
-    $('obsNote').value = '';
     $('clearConfirm').hidden = true;
 
-    updateSnapUI();
     update();
-    location.reload();
-  });
-
-  /* ---------- Data menu: export, import, clear ---------- */
-  var pendingImport = null;
-
-  function setDataMenu(open){
-    $('dataPop').hidden = !open;
-    $('dataBtn').setAttribute('aria-expanded', open ? 'true' : 'false');
-  }
-
-  function readStored(key){
-    try{ var raw = localStorage.getItem(key); return raw ? JSON.parse(raw) : null; }catch(e){ return null; }
-  }
-
-  function exportBackup(){
-    var d = new Date();
-    var day = d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
-    var payload = {
-      app: 'stamina-recovery',
-      version: 1,
-      exportedAt: d.toISOString(),
-      calc: readStored(STORE),
-      cooldowns: readStored(COOLDOWN_STORE),
-      audit: readStored(AUDIT_STORE)
-    };
-    var blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
-    var a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
-    a.download = 'stamina-backup-' + day + '.json';
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    setTimeout(function(){ URL.revokeObjectURL(a.href); }, 4000);
-    say('Backup downloaded.');
-  }
-
-  function parseBackup(text){
-    var o;
-    try{ o = JSON.parse(text); }catch(e){ return null; }
-    if(!o || o.app !== 'stamina-recovery') return null;
-    var c = o.calc;
-    var calcOk = !!(c && c.calc && isFinite(c.calc.at) && isFinite(c.calc.max) && isFinite(c.calc.perMin));
-    var cds = Array.isArray(o.cooldowns) ? o.cooldowns.filter(function(x){
-      return x && typeof x.name === 'string' && isFinite(x.durMs) && x.durMs > 0 && isFinite(x.startAt);
-    }) : [];
-    var a = o.audit;
-    var auditOk = !!(a && isFinite(a.startAt) && isFinite(a.perMin) && Array.isArray(a.logs));
-    if(!calcOk && !cds.length && !auditOk) return null;
-    return { calc: calcOk ? c : null, cooldowns: cds, audit: auditOk ? a : null, exportedAt: o.exportedAt };
-  }
-
-  function importBackup(file){
-    if(!file) return;
-    var fr = new FileReader();
-    fr.onload = function(){
-      var b = parseBackup(String(fr.result || ''));
-      if(!b){ say('That file is not a valid Stamina backup.'); return; }
-      pendingImport = b;
-      var when = b.exportedAt ? new Date(b.exportedAt).toLocaleString() : 'unknown date';
-      $('importMsg').textContent = 'Replace current data with the backup from ' + when + '? It holds ' +
-        (b.calc ? 'a running timer' : 'no timer') + ', ' + b.cooldowns.length + ' cooldown(s) and ' +
-        (b.audit ? b.audit.logs.length + ' drift reading(s)' : 'no drift log') + '.';
-      $('importConfirm').hidden = false;
-      $('clearConfirm').hidden = true;
-    };
-    fr.readAsText(file);
-  }
-
-  $('dataBtn').addEventListener('click', function(e){ e.stopPropagation(); setDataMenu($('dataPop').hidden); });
-  document.addEventListener('click', function(e){ if(!$('dataMenu').contains(e.target)) setDataMenu(false); });
-  document.addEventListener('keydown', function(e){ if(e.key === 'Escape') setDataMenu(false); });
-  Array.prototype.forEach.call(document.querySelectorAll('.data-item'), function(el){
-    el.addEventListener('click', function(){ setDataMenu(false); });
-  });
-  $('exportBtn').addEventListener('click', exportBackup);
-  $('importBtn').addEventListener('click', function(){ $('importFile').click(); });
-  $('importFile').addEventListener('change', function(){ importBackup(this.files && this.files[0]); this.value = ''; });
-  $('importNo').addEventListener('click', function(){ pendingImport = null; $('importConfirm').hidden = true; });
-  $('importYes').addEventListener('click', function(){
-    if(!pendingImport) return;
-    var b = pendingImport;
-    pendingImport = null;
-    try{
-      [STORE, COOLDOWN_STORE, AUDIT_STORE].forEach(function(k){ localStorage.removeItem(k); });
-      if(b.calc) localStorage.setItem(STORE, JSON.stringify(b.calc));
-      if(b.cooldowns.length) localStorage.setItem(COOLDOWN_STORE, JSON.stringify(b.cooldowns));
-      if(b.audit) localStorage.setItem(AUDIT_STORE, JSON.stringify(b.audit));
-    }catch(e){}
     location.reload();
   });
 
   // Cooldown Timers
   $('cdAddBtn').addEventListener('click', addCooldown);
+  $('cdHours').addEventListener('change', function(){
+    var h = Math.max(0, Math.floor(+this.value || 0));
+    if(h >= 24){ $('cdDays').value = Math.floor(+$('cdDays').value || 0) + Math.floor(h / 24); this.value = h % 24; }
+  });
   ['cdName', 'cdDays', 'cdHours'].forEach(function(id){
     $(id).addEventListener('keydown', function(e){ if(e.key === 'Enter'){ this.blur(); addCooldown(); } });
-  });
-
-  // Drift Lab: Zero-Delay Snap & Record
-  $('snapBtn').addEventListener('click', function(){ captureSnap(true); });
-  $('clearSnapBtn').addEventListener('click', clearSnap);
-
-  $('obsMMSS').addEventListener('input', function(){
-    // Auto-snap on first typed digit if user skipped pressing Snap Now
-    if(this.value.trim() !== '' && !snap && audit && S){
-      captureSnap(false);
-    } else {
-      updateSnapUI();
-    }
-  });
-  $('obsMMSS').addEventListener('keydown', function(e){
-    if(e.key === 'Enter'){ this.blur(); recordAuditCheck(); }
-  });
-  $('obsNote').addEventListener('keydown', function(e){
-    if(e.key === 'Enter'){ this.blur(); recordAuditCheck(); }
-  });
-
-  $('recordCheckBtn').addEventListener('click', recordAuditCheck);
-  $('copyReportBtn').addEventListener('click', copyBugReport);
-  $('exportJsonBtn').addEventListener('click', exportAuditJson);
-  $('resetAuditBtn').addEventListener('click', function(){
-    audit = null;
-    snap = null;
-    auditCacheKey = '';
-    saveAudit();
-    updateSnapUI();
-    renderAudit(Date.now());
-    say('Audit logs cleared.', 'auditMsg');
   });
 
   // Sidebar & Bottom Nav
@@ -3480,7 +2527,6 @@ Game preset dropdown, If I come back in panel, Reset button, minutes on cooldown
 
   /* ---------- Init ---------- */
   load();
-  updateSnapUI();
   update();
   setInterval(update, 1000);
   document.addEventListener('visibilitychange', function(){ if(!document.hidden) update(); });
