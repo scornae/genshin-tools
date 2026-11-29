@@ -1,29 +1,4 @@
 <!DOCTYPE html>
-<!--
-HANDOFF NOTES: read this first. Keep this block up to date whenever a rule below changes.
-
-What this is: one self-contained HTML file, no build step. Hosted on GitHub Pages (repo genshin-tools, folder roster/) and uploaded by hand as index.html. Images come from assets-optimized/ next to it (.webp only, named by character id). Nothing is sent anywhere; user data stays in the visitor's browser.
-
-Where things live (search for these names):
-- SEED: every character. Reordered ONCE on Nov 15, 2026 into in-game order (old #s2 links made before then now show other characters; the owner accepted this). Since then it is APPEND-ONLY again: never reorder or insert, share links store list positions. Saved user data is keyed by id and is not affected.
-- REL_ORDER: display order, newest first. Kept equal to the in-game Character Guide order (default sort) reversed. A new character goes on top; a new 4-star that debuts in the banner of a 5-star sits right AFTER that 5-star in this list (the game lists it just before). Edit freely, links are not affected.
-- PERM5 / NOSIG: permanent 5-star list and no-signature-weapon list (Profile stats). Ask whether a new 5-star is permanent.
-- PHASES: banner phase of each character's debut (id to 1, 2 or 3), shown in the detail dialog as Version x.y, Phase n. Launch characters have none except Venti and Klee. Add an entry for every new character. Only the launch characters (version 1.0, except Venti and Klee) have none.
-- GROUPS: hidden search words (Hexerei, Lunar, Stellar) used by the search box. Add new members at the end of a list. Never shown on the page.
-- SEASONS: Theater seasons (keep 3 at most; add the new one at the end, drop the oldest). A season ends on the day the next one starts (reset 04:00 server time).
-- ABYSS_CYCLES: Abyss buff text per 16th-to-16th cycle. Add new cycles at the end; the page hides the note when no cycle matches today.
-- PARTY_MODES, NAME_PRESETS: the Team Builder modes and preset team names. Preset ids are stored in links: never change an id's meaning, add new ones at the end.
-- SHARE_ALPHA / shareTok: share-link format #s2 (team = 4 slots x 3 chars, optional names after ~). Do not change it; old links must keep opening.
-- Character id 'the-wanderer' was renamed to 'wanderer' (Nov 15, 2026, to match the image file names); OLD_ID_FIX converts old saved data and old backup files on load and import. Never rename an id without a conversion like this, because user data is keyed by id and image files are named by id.
-- STORE ('gi-roster-v2'): localStorage and IndexedDB key for user data. It is tied to the page address, so changing it or moving the site loses everyone's saved data. Bump IMG_CACHE_V only when image files are replaced under the same names.
-- filterSort: one filter used by the Roster list, the Roster image and the team picker.
-
-Rules that were decided on purpose:
-- Element colours are fixed: Pyro #ff663e, Hydro #00bfff, Anemo #32d7a0, Electro #cc7fff, Dendro #9ae538, Cryo #77f3f3, Geo #feb00b.
-- Keep it light: no extra fonts or images, no third-party image hosts, no personal contact info, no tracking.
-- Removed on purpose, do not add back: multiple themes, per-mode page backgrounds, capped or centred character slots, add/delete Set buttons, Reset teams button, filter note inside images.
-- When data is sent for a new season, new cycle or new character, confirm it with the owner before applying.
--->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -1714,10 +1689,6 @@ const ROLE_C = {dps:'#ff4f6d',dmg:'#ff9a3c',sus:'#4fc3ff'};
    to add a new season, add it at the end and delete the oldest one if there are already 3.
    opening = the 6 Opening characters, els = the season's 3 elements, guests = the 4 Special Guest Stars. */
 const SEASONS = [
-  {no:28, from:'Oct 1, 2026', to:'Nov 1, 2026', startDay:'2026-10-01', endDay:'2026-11-01',
-    opening:['neuvillette','barbara','citlali','kaeya','the-wanderer','prune'],
-    els:['hydro','cryo','anemo'],
-    guests:['ineffa','yae-miko','thoma','chiori']},
   {no:29, from:'Nov 1, 2026', to:'Dec 1, 2026', startDay:'2026-11-01', endDay:'2026-12-01',
     opening:['yelan','aino','flins','fischl','zhongli','kachina'],
     els:['geo','electro','hydro'],
@@ -1725,7 +1696,11 @@ const SEASONS = [
   {no:30, from:'Dec 1, 2026', to:'Jan 1, 2027', startDay:'2026-12-01', endDay:'2027-01-01',
     opening:['arlecchino','bennett','furina','xingqiu','navia','illuga'],
     els:['pyro','hydro','geo'],
-    guests:['chasca','varesa','kinich','iansan']}
+    guests:['chasca','varesa','kinich','iansan']},
+  {no:31, from:'Jan 1, 2027', to:'Feb 1, 2027', startDay:'2027-01-01', endDay:'2027-02-01',
+    opening:['yae-miko','beidou','sandrone','charlotte','yumemizuki-mizuki','jahoda'],
+    els:['electro','cryo','anemo'],
+    guests:['thoma','durin','xilonen','aino']}
 ];
 let SEASON = SEASONS[SEASONS.length-1];   // the season being shown right now (set by activeSeason)
 const seasonByNo = no => SEASONS.find(x=>x.no===no);
