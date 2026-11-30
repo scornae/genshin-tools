@@ -1,32 +1,4 @@
 <!DOCTYPE html>
-<!--
-HANDOFF NOTES. Keep in sync with the code.
-OVERVIEW: Lunar Arcana Trade is one static file with no build step, a fan tool for the 22 Lunar Arcana cards of Genshin Impact.
-Hosted on GitHub Pages as index.html in the arcana folder of the genshin-tools repo. It needs, next to it:
-og-preview.jpg (static link preview, 1200x630) and cards/NN-slug.webp (22 pictures, 684x1024, saved from the Genshin wiki).
-Fonts El Messiri and Figtree come from Google Fonts. Everything else is inline. Fan-made, not affiliated with HoYoverse.
-FINDING THINGS (search these names in the script):
-Card data NAMES, ROMAN, cardSrc (file name = two-digit card number + lowercase name with hyphens, e.g. 02-the-high-priestess.webp).
-Settings STORAGE_KEY, SERVERS, MAX_COPIES, ACHIEVEMENTS. State: S saved profile and counts, P editor draft (never saved), V post from a share link.
-Views follow the URL hash (function route): none = home, #post = editor, #t=... = read-only page.
-Logic: changeCopies, draftPost, postText, encodeLink, decodeLink, makeImage.
-NOTHING needs regular updating. To update a picture, replace the file under the same name (the Reset button refetches cached pictures).
-Adding a 23rd card: extend NAMES, ROMAN and ACHIEVEMENTS, add the picture, replace every hard-coded 22 (normalize, decodeLink, paintHome,
-header placeholder texts, progress tick left:54.55% = 12/22) and widen the base36 range [0-9a-l] in decodeLink.
-DO NOT CHANGE (breaks saved data or shared links):
-Storage key gi-arcana-v1 holds {n:[22 copy counts 0-9, in card order], name, server, uid}; export files add a v field and are read back the same way.
-Card order = card number minus 1; saved counts and links depend on it.
-Share link #t=OFFER.WANT.SERVERUID.NAME where OFFER = pairs of card (base36 char) + copies (1-9), WANT = card base36 chars,
-SERVERUID = one digit (0 none, 1 Asia, 2 Europe, 3 America) + UID in base36, NAME = URL-encoded. Old links must keep working.
-The hash routes #post and #t= are fixed.
-DECIDED RULES: dusk look (plum to rose to orange sky behind panels, champagne gold; main colors are in :root, many shades are written inline in CSS and in makeImage), city skyline along the bottom of every page header (.top::after). Cards have no frames; tapping a card opens a picture dialog (kdlg, with previous/next) where copies are set 0-9;
-missing cards are dimmed with a lock. Home shows only the collection. The trade post starts with spares (copies minus 1) and missing cards; edits there never touch the collection.
-Post text has no emoji (the main Discord bans them). The share page is read-only with no action buttons. Saved image: title centered, server and UID small, one per line, no site address.
-Opened as file://, the saved image uses arch placeholders because browsers block exporting local pictures (layout test only).
-Servers are Asia, Europe, America. Link previews cannot differ per link on static hosting.
-REMOVED, DO NOT ADD BACK: TW/HK/MO server, separate Have and Want panels on home, a Show UID switch in the profile (it is per post in the editor),
-an Edit profile button in the editor, the site address on the saved image, the earlier cream look.
--->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -46,7 +18,7 @@ an Edit profile button in the editor, the site address on the saved image, the e
 <meta name="twitter:title" content="Genshin Lunar Arcana Trade - Collection &amp; Trade Post Maker">
 <meta name="twitter:description" content="A free fan-made Genshin Impact tool: track your Lunar Arcana cards, then make a trade post with your spares and the cards you need.">
 <meta name="twitter:image" content="https://scornae.github.io/genshin-tools/arcana/og-preview.jpg">
-<link%20rel="icon"%20type="image/svg+xml"%20href="data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2064%2064%27%3E%3Cdefs%3E%3ClinearGradient%20id=%27b%27%20x1=%270%27%20y1=%270%27%20x2=%270%27%20y2=%271%27%3E%3Cstop%20offset=%270%27%20stop-color=%27%232b1450%27/%3E%3Cstop%20offset=%27.6%27%20stop-color=%27%238a2f68%27/%3E%3Cstop%20offset=%271%27%20stop-color=%27%23e0794f%27/%3E%3C/linearGradient%3E%3ClinearGradient%20id=%27g%27%20x1=%270%27%20y1=%270%27%20x2=%270%27%20y2=%271%27%3E%3Cstop%20offset=%270%27%20stop-color=%27%23f5deb3%27/%3E%3Cstop%20offset=%271%27%20stop-color=%27%23c89d54%27/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect%20width=%2764%27%20height=%2764%27%20rx=%2714%27%20fill=%27url%28%23b%29%27/%3E%3Cpath%20d=%27M44%209a11%2011%200%201%200%208%2019%208.5%208.5%200%201%201-8-19z%27%20fill=%27url%28%23g%29%27/%3E%3Cpath%20d=%27M0%2064V54h5v-4h5v4h4V64zM50%2064V54h4v-4h5v4h5V64z%27%20fill=%27%231d0f33%27/%3E%3Cpath%20d=%27M17%2064V47q0-9%2011-17%2011%208%2011%2017v17zM12%2064V46l2-5%202%205v18zM40%2064V46l2-5%202%205v18z%27%20fill=%27%231d0f33%27%20stroke=%27%23e8c987%27%20stroke-width=%271.6%27%20stroke-linejoin=%27round%27/%3E%3C/svg%3E">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2064%2064%27%3E%3Cdefs%3E%3ClinearGradient%20id=%27b%27%20x1=%270%27%20y1=%270%27%20x2=%270%27%20y2=%271%27%3E%3Cstop%20offset=%270%27%20stop-color=%27%232b1450%27/%3E%3Cstop%20offset=%271%27%20stop-color=%27%236e2a68%27/%3E%3C/linearGradient%3E%3ClinearGradient%20id=%27g%27%20x1=%270%27%20y1=%270%27%20x2=%271%27%20y2=%271%27%3E%3Cstop%20offset=%270%27%20stop-color=%27%23f7d8bd%27/%3E%3Cstop%20offset=%27.55%27%20stop-color=%27%23e2a58f%27/%3E%3Cstop%20offset=%271%27%20stop-color=%27%23b9707a%27/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect%20width=%2764%27%20height=%2764%27%20rx=%2714%27%20fill=%27url%28%23b%29%27/%3E%3Cpath%20d=%27M29.3%2011.0A23.0%2023.0%200%201%200%2051.7%2041.7A19.0%2019.0%200%201%201%2029.3%2011.0Z%27%20fill=%27url%28%23g%29%27/%3E%3Cpath%20d=%27M49%206l1.7%204.6%204.6%201.7-4.6%201.7L49%2018.6l-1.7-4.6-4.6-1.7%204.6-1.7z%27%20fill=%27%23f7d8bd%27/%3E%3C/svg%3E">
 <meta name="color-scheme" content="dark">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
