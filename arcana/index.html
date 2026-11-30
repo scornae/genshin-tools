@@ -164,6 +164,11 @@ button {
   z-index: 1;
 }
 
+/* Rose-gold crescent in the empty top-right of the header (desktop only) */
+.moon {
+  display: none;
+}
+
 .top-block {
   display: block;
   padding-bottom: 104px;
@@ -1184,6 +1189,17 @@ dialog::backdrop {
 }
 
 @media (min-width: 901px) {
+  .top > .moon {
+    display: block;
+    position: absolute;
+    top: 30px;
+    right: 56px;
+    width: 92px;
+    height: 92px;
+    pointer-events: none;
+    background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='%23f7d8bd'/><stop offset='.55' stop-color='%23e2a58f'/><stop offset='1' stop-color='%23b9707a'/></linearGradient></defs><path d='M29.3 11.0A23.0 23.0 0 1 0 51.7 41.7A19.0 19.0 0 1 1 29.3 11.0Z' fill='url(%23g)'/><path d='M49 6l1.7 4.6 4.6 1.7-4.6 1.7L49 18.6l-1.7-4.6-4.6-1.7 4.6-1.7z' fill='%23f7d8bd'/></svg>") center / contain no-repeat;
+    filter: drop-shadow(0 0 14px rgba(247, 216, 189, 0.38));
+  }
   body {
     font-size: 17px;
   }
@@ -1242,6 +1258,7 @@ dialog::backdrop {
 <body>
 <div id="home"><div class="sheet">
 <header class="top">
+<i class="moon" aria-hidden="true"></i>
 <div>
 <div class="kicker">Genshin Impact // Lunar Arcana</div>
 <div class="namerow"><button class="pname empty" id="pname" type="button" title="Edit profile">Your name</button><button class="pf-edit" id="pedit" type="button" aria-label="Edit profile" title="Edit profile">&#9998;</button></div>
@@ -1268,6 +1285,7 @@ dialog::backdrop {
 
 <div id="post" hidden><div class="sheet">
 <header class="top top-block">
+<i class="moon" aria-hidden="true"></i>
 <div class="kicker">Genshin Impact // Lunar Arcana</div>
 <h1 class="pt">Make trade post</h1>
 <p class="lead">Spare cards and missing cards are picked for you. Change them here without touching your collection.</p>
@@ -1337,7 +1355,7 @@ const cardSrc=i=>'cards/'+String(i+1).padStart(2,'0')+'-'+NAMES[i].toLowerCase()
 /* ===== 2. Settings ===== */
 const STORAGE_KEY='gi-arcana-v1';
 const SERVERS=['Asia','Europe','America'];
-const MAX_COPIES=9;             // most copies of one card the page counts
+const MAX_COPIES=99;            // most copies of one card the page counts
 const ACHIEVEMENTS=[1,12,22];   // in-game achievements: hold 1, 12 and 22 different cards
 const LOCAL=location.protocol==='file:';  // opened as a local file: the browser blocks exporting pictures
 
@@ -1401,7 +1419,7 @@ function changeCopies(i,delta){
 let KI=-1;  // card shown in the picture dialog
 function paintCard(){const v=S.n[KI];
   $('kn').textContent=v;$('kminus').disabled=v<1;$('kplus').disabled=v>=MAX_COPIES;
-  $('kst').textContent=v?(v>1?v+' copies, '+(v-1)+' to spare':'Collected'):'Not collected yet'}
+  $('kst').textContent=v?(v>1?v+' copies':'Collected'):'Not collected yet'}
 function showCard(i){KI=i;const im=$('kimg');im.style.opacity='';im.onerror=()=>{im.style.opacity='0'};im.src=cardSrc(i);im.alt=NAMES[i];
   $('kno').textContent=ROMAN[i];$('kname').textContent=NAMES[i];paintCard()}
 function openCard(i){showCard(i);$('kdlg').showModal()}
@@ -1503,7 +1521,7 @@ function drawPost(){
 
 /* ===== 8. Post as text, share link, read-only page (#t=...) =====
    Link: #t=<offer>.<want>.<server><uid>.<name>
-     offer  = pairs of [card base36][copies 1-9], e.g. "11a2" = card 1 x1, card 10 x2
+     offer  = [card base36][copies]: copies 1-9 is one digit, 10-99 is "0" + two digits, e.g. "11a2" = card 1 x1, card 10 x2; "1052" = card 1 x52
      want   = card base36 characters, e.g. "468f"
      server = 0 none, 1 Asia, 2 Europe, 3 America; uid = base36 number (may be empty)
      name   = encodeURIComponent text (may be empty)  */
@@ -1518,12 +1536,12 @@ function postText(R){
   return L.join('\n');
 }
 const encodeLink=R=>location.href.split('#')[0]+'#t='
-  +R.offer.map(([i,k])=>i.toString(36)+k).join('')+'.'+R.want.map(i=>i.toString(36)).join('')+'.'
+  +R.offer.map(([i,k])=>i.toString(36)+(k<10?k:'0'+k)).join('')+'.'+R.want.map(i=>i.toString(36)).join('')+'.'
   +(SERVERS.indexOf(R.server)+1)+(R.uid?Number(R.uid).toString(36):'')+'.'+encodeURIComponent(R.name);
 function decodeLink(hash){
-  const m=/^#t=((?:[0-9a-l][1-9])*)\.([0-9a-l]*)\.([0-3])([0-9a-z]{0,7})\.(.*)$/.exec(hash);if(!m)return null;
+  const m=/^#t=((?:[0-9a-l](?:[1-9]|0[1-9][0-9]))*)\.([0-9a-l]*)\.([0-3])([0-9a-z]{0,7})\.(.*)$/.exec(hash);if(!m)return null;
   let name='';try{name=decodeURIComponent(m[5])}catch(e){}
-  const offer=new Map();(m[1].match(/../g)||[]).forEach(t=>{const i=parseInt(t[0],36);if(i<22)offer.set(i,+t[1])});
+  const offer=new Map();(m[1].match(/[0-9a-l](?:[1-9]|0[1-9][0-9])/g)||[]).forEach(t=>{const i=parseInt(t[0],36);if(i<22)offer.set(i,t.length===2?+t[1]:+t.slice(2))});
   const want=[...new Set([...m[2]].map(c=>parseInt(c,36)).filter(i=>i<22))].sort((a,b)=>a-b);
   return{name:name.slice(0,40),server:SERVERS[m[3]-1]||'',uid:m[4]?String(parseInt(m[4],36)).slice(0,10):'',offer:[...offer].sort((a,b)=>a[0]-b[0]),want};
 }
