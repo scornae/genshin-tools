@@ -138,6 +138,10 @@ button{cursor:pointer}
 .btn.primary:hover{filter:brightness(1.1)}
 .btn.danger{color:var(--danger);border-color:#5a2e33;background:transparent}
 .spacer{flex:1}
+.code-row{display:none;align-items:center}.code-row.show{display:flex}
+.code-in{flex:0 1 400px;font:600 13px ui-monospace,Consolas,monospace;letter-spacing:.04em}
+.code-note{font-size:12px;color:var(--mute)}
+@media(max-width:700px){.code-in{flex:1 1 100%}}
 
 /* grid + cards */
 main{padding:26px 0 80px}
@@ -915,7 +919,9 @@ html[data-lumode=theater]{--mc:#bb93ff}
       <button class="btn danger" id="btnClear">Clear data</button>
       <button class="btn" id="btnImport">Import data</button>
       <button class="btn" id="btnExport">Export data</button>
+      <button class="btn" id="btnCode">Copy my code</button>
     </div>
+    <div class="row code-row" id="codeRow"><input class="field-in code-in" id="codeOut" readonly spellcheck="false" aria-label="My character code"><span class="code-note">Paste this code into the Randomizer.</span></div>
   </div>
 </div>
 
@@ -1422,6 +1428,24 @@ const download=(blob,name)=>{ const a=document.createElement('a'); a.href=URL.cr
 $('#btnExport').onclick=()=>{
   const data={app:'genshin-roster',v:2,player:S.player,uid:S.uid,owned:S.owned,refine:S.refine,profile:S.profile,lineups:S.lineups};
   download(new Blob([JSON.stringify(data,null,1)],{type:'application/json'}),'genshin-roster-data.json'); toast('Data exported');
+};
+/* Character code for the Randomizer site: plain text, owned / not owned only, one bit per SEED position (see the Randomizer's code format v1) */
+const CODE_ALPHA='0123456789ABCDEFGHJKMNPQRSTVWXYZ';
+function makeCharCode(){
+  const bits=SEED.map(c=>S.owned[c.id]!==undefined?1:0);
+  while(bits.length%5) bits.push(0);
+  let body='1';
+  for(let i=0;i<bits.length;i+=5) body+=CODE_ALPHA[(bits[i]<<4)|(bits[i+1]<<3)|(bits[i+2]<<2)|(bits[i+3]<<1)|bits[i+4]];
+  let sum=0; for(let k=0;k<body.length;k++) sum+=CODE_ALPHA.indexOf(body[k])*(k+1);
+  return (body+CODE_ALPHA[sum%32]).match(/.{1,4}/g).join('-');
+}
+$('#btnCode').onclick=async()=>{
+  if(!Object.keys(S.owned).length){ toast('Mark the characters you own first'); return; }
+  const code=makeCharCode(), box=$('#codeOut');
+  box.value=code; $('#codeRow').classList.add('show'); box.focus(); box.select();
+  let ok=false;
+  try{ await navigator.clipboard.writeText(code); ok=true; }catch(_){ try{ ok=document.execCommand('copy'); }catch(__){} }
+  toast(ok?'Code copied':'Press Ctrl+C to copy the code');
 };
 $('#btnImport').onclick=()=>$('#inData').click();
 $('#inData').onchange=async e=>{
