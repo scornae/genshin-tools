@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Genshin Toolkit for Travelers</title>
-  <meta name="description" content="Free fan-made tools for Genshin Impact: Roster, Wish Ledger, Stamina Calculator, Arcana Collection and more.">
+  <meta name="description" content="Free fan-made tools for Genshin Impact: Roster, Wish Ledger, Stamina Calculator, Arcana Collection, Boss Rush Randomizer and more.">
   <meta name="theme-color" content="#14161a">
   <link rel="canonical" href="https://scornae.github.io/genshin-tools/">
 
@@ -16,7 +16,7 @@
   <meta property="og:site_name" content="Genshin Tools">
   <meta property="og:url" content="https://scornae.github.io/genshin-tools/">
   <meta property="og:title" content="Genshin Toolkit for Travelers">
-  <meta property="og:description" content="Track your roster, audit your wishes, calculate stamina, and trade your Arcana. Free fan-made tools for Genshin Impact.">
+  <meta property="og:description" content="Track your roster, audit your wishes, calculate stamina, trade your Arcana, and rush random bosses. Free fan-made tools for Genshin Impact.">
   <meta property="og:image" content="https://scornae.github.io/genshin-tools/og-image.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
@@ -24,7 +24,7 @@
 
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Genshin Toolkit for Travelers">
-  <meta name="twitter:description" content="Track your roster, audit your wishes, calculate stamina, and trade your Arcana.">
+  <meta name="twitter:description" content="Track your roster, audit your wishes, calculate stamina, trade your Arcana, and rush random bosses.">
   <meta name="twitter:image" content="https://scornae.github.io/genshin-tools/og-image.png">
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -668,6 +668,73 @@
       clip-path: polygon(6px 0, 100% 0, 100% calc(100% - 6px), calc(100% - 6px) 100%, 0 100%, 0 6px);
     }
 
+
+    /* ---------- Featured Stele (newest tool, full width) ---------- */
+    .stele.feature { grid-column: 1 / -1; margin-bottom: 4px; }
+    .stele.feature .stele-inner {
+      flex-direction: row;
+      align-items: stretch;
+      gap: 30px;
+      padding: 22px 28px 20px 22px;
+    }
+    .stele.feature .stele-mural {
+      flex: 0 0 min(46%, 480px);
+      height: auto;
+      min-height: 210px;
+      margin: -2px 0;
+    }
+    .stele.feature .stele-mural .mural-bg { opacity: .95; }
+    .feature-body {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 13px;
+      flex: 1;
+      min-width: 0;
+    }
+    .feature-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-family: var(--font-display);
+      font-size: 11px;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: var(--astral-cyan);
+    }
+    .feature-kicker .new-badge {
+      padding: 4px 12px 3px;
+      color: #1a1308;
+      font-weight: 700;
+      letter-spacing: 2.4px;
+      background: linear-gradient(135deg, var(--phlogiston-hot), var(--phlogiston) 60%, #e0861a);
+      clip-path: polygon(6px 0, 100% 0, 100% calc(100% - 6px), calc(100% - 6px) 100%, 0 100%, 0 6px);
+      box-shadow: 0 0 16px #ff9c2a55;
+    }
+    .stele.feature h2 {
+      font-size: clamp(24px, 3vw, 34px);
+      letter-spacing: 2px;
+      line-height: 1.12;
+      background: linear-gradient(180deg, #ffffff 0%, #e8e2d2 52%, #e5be6e 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+    .stele.feature p { font-size: 15.5px; flex-grow: 0; max-width: 62ch; }
+    .stele.feature .stele-foot { margin-top: 4px; }
+    .feature-mural-ring { transform-origin: 235px 104px; animation: orbit-turn 46s linear infinite; }
+    .feature-mural-ring2 { transform-origin: 235px 104px; animation: orbit-turn 70s linear infinite reverse; }
+    .feature-eye { transform-origin: 235px 104px; animation: eye-glow 3.8s ease-in-out infinite; }
+    .feature-card { animation: card-rise 5.2s ease-in-out infinite; }
+    @keyframes orbit-turn { to { transform: rotate(360deg); } }
+    @keyframes eye-glow { 0%, 100% { opacity: .78; } 50% { opacity: 1; } }
+    @keyframes card-rise { 0%, 100% { opacity: .45; transform: translateY(0); } 50% { opacity: 1; transform: translateY(-3px); } }
+    a.stele.feature:hover .feature-mural-ring { animation-duration: 14s; }
+    @media (max-width: 860px) {
+      .stele.feature .stele-inner { flex-direction: column; gap: 18px; padding: 18px 18px 18px; }
+      .stele.feature .stele-mural { flex: none; min-height: 170px; }
+    }
+
     /* ---------- Footer ---------- */
     footer {
       position: relative;
@@ -868,7 +935,7 @@
 
       <p class="eyebrow">Fan-made Toolkit · Genshin Impact</p>
       <h1>GENSHIN TOOLS</h1>
-      <p class="tagline">Forged tools for Travelers. Track your roster, audit your wishes, calculate stamina, and trade your Arcana.</p>
+      <p class="tagline">Forged tools for Travelers. Track your roster, audit your wishes, calculate stamina, trade your Arcana, and rush random bosses.</p>
     </header>
 
     <div class="sanctuary-bridge" aria-hidden="true">
@@ -897,7 +964,8 @@
           <a href="./roster/" target="_blank" rel="noopener">Genshin Roster</a> ·
           <a href="./wish/" target="_blank" rel="noopener">Wish Ledger</a> ·
           <a href="./stamina/" target="_blank" rel="noopener">Stamina Calculator</a> ·
-          <a href="./arcana/" target="_blank" rel="noopener">Arcana Collection</a>
+          <a href="./arcana/" target="_blank" rel="noopener">Arcana Collection</a> ·
+          <a href="./randomizer/" target="_blank" rel="noopener">Randomizer: Boss Rush</a>
         </p>
       </noscript>
     </div>
@@ -921,6 +989,7 @@
       roster: '<svg class="mural-bg" viewBox="0 0 280 102" preserveAspectRatio="xMidYMid slice"><g fill="none"><circle cx="140" cy="51" r="44" stroke="#0b0c0e" stroke-width="2.5"/><circle cx="140" cy="52" r="44" stroke="#858c9c" stroke-opacity=".25" stroke-width="1"/><path d="M24 51h66M190 51h66M140 7v14M140 81v14" stroke="#858c9c" stroke-opacity=".22" stroke-width="1"/><polygon points="86,51 94,43 102,51 94,59" stroke="#d4b06a" stroke-opacity=".4"/><polygon points="178,51 186,43 194,51 186,59" stroke="#d4b06a" stroke-opacity=".4"/></g></svg>',
       wish: '<svg class="mural-bg" viewBox="0 0 280 102" preserveAspectRatio="xMidYMid slice"><g fill="none"><ellipse cx="140" cy="51" rx="84" ry="26" transform="rotate(-14 140 51)" stroke="#0b0c0e" stroke-width="2.5"/><ellipse cx="140" cy="52" rx="84" ry="26" transform="rotate(-14 140 52)" stroke="#8cebe2" stroke-opacity=".3" stroke-width="1"/><circle cx="204" cy="26" r="4" fill="#ff9c2a" fill-opacity=".45"/><circle cx="72" cy="72" r="3" fill="#8cebe2" fill-opacity=".45"/></g></svg>',
       stamina: '<svg class="mural-bg" viewBox="0 0 280 102" preserveAspectRatio="xMidYMid slice"><g fill="none"><polygon points="140,10 182,51 140,92 98,51" stroke="#0b0c0e" stroke-width="2.5"/><polygon points="140,11 182,52 140,93 98,52" stroke="#ff9c2a" stroke-opacity=".32" stroke-width="1"/><path d="M18 68h58l14-17h12M262 34h-58l-14 17h-12" stroke="#858c9c" stroke-opacity=".24" stroke-width="1.2"/></g></svg>',
+      randomizer: '<svg class="mural-bg" viewBox="0 0 470 210" preserveAspectRatio="xMidYMid meet"><defs><radialGradient id="rz-glow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ff7a1f" stop-opacity=".42"/><stop offset="1" stop-color="#ff7a1f" stop-opacity="0"/></radialGradient><linearGradient id="rz-gold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe9a8"/><stop offset="1" stop-color="#9a7a3e"/></linearGradient></defs><g fill="none"><path d="M0 52h470M0 158h470" stroke="#858c9c" stroke-opacity=".08"/><path d="M40 0v210M430 0v210" stroke="#858c9c" stroke-opacity=".07"/><circle cx="235" cy="104" r="96" fill="url(#rz-glow)"/><circle class="feature-mural-ring" cx="235" cy="104" r="84" stroke="#8cebe2" stroke-opacity=".38" stroke-dasharray="3 9"/><circle class="feature-mural-ring2" cx="235" cy="104" r="70" stroke="#d4b06a" stroke-opacity=".34" stroke-dasharray="14 8"/><circle cx="235" cy="104" r="57" stroke="#0b0c0e" stroke-width="2.5"/><circle cx="235" cy="105" r="57" stroke="#858c9c" stroke-opacity=".26"/></g><g><path d="M200 78 190 48l30 17zM270 78 280 48l-30 17z" fill="#0d0e11" stroke="url(#rz-gold)" stroke-width="1.4"/><path d="M235 56c24 0 40 15 40 38 0 17-11 30-22 30h-36c-11 0-22-13-22-30 0-23 16-38 40-38z" fill="#0d0e11" stroke="url(#rz-gold)" stroke-width="1.6"/><g class="feature-eye"><ellipse cx="235" cy="94" rx="15" ry="10" fill="#ff7a1f"/><ellipse cx="235" cy="94" rx="9" ry="6" fill="#ffe9a8"/><ellipse cx="235" cy="94" rx="2.4" ry="8" fill="#0d0e11"/></g><path d="M208 118l7 9 7-9 7 9 7-9 7 9 7-9 7 9" fill="none" stroke="#ff9c2a" stroke-opacity=".8" stroke-width="2" stroke-linejoin="round"/></g><g fill="#12141a" stroke="#d4b06a" stroke-width="1.2" stroke-opacity=".6"><rect class="feature-card" style="animation-delay:0s" x="76" y="134" width="40" height="52" rx="4"/><rect class="feature-card" style="animation-delay:.6s" x="126" y="134" width="40" height="52" rx="4"/><rect class="feature-card" style="animation-delay:1.2s" x="304" y="134" width="40" height="52" rx="4"/><rect class="feature-card" style="animation-delay:1.8s" x="354" y="134" width="40" height="52" rx="4"/></g><g fill="#8cebe2" fill-opacity=".5"><path d="M96 160l3-6 3 6-3 6zM146 160l3-6 3 6-3 6zM324 160l3-6 3 6-3 6zM374 160l3-6 3 6-3 6z"/></g></svg>',
       arcana: '<svg class="mural-bg" viewBox="0 0 280 102" preserveAspectRatio="xMidYMid slice"><g fill="none"><rect x="96" y="14" width="88" height="74" stroke="#0b0c0e" stroke-width="2.5"/><rect x="96" y="15" width="88" height="74" stroke="#858c9c" stroke-opacity=".22" stroke-width="1"/><circle cx="140" cy="51" r="34" stroke="#d4b06a" stroke-opacity=".3" stroke-width="1" stroke-dasharray="4 6"/><path d="M24 28h50M206 74h50" stroke="#858c9c" stroke-opacity=".22" stroke-width="1"/></g></svg>'
     };
 
@@ -929,10 +998,20 @@
       wish: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6.5Q10.2 12.8 16.5 14Q10.2 15.2 9 21.5Q7.8 15.2 1.5 14Q7.8 12.8 9 6.5Z"/><path d="M14 10L21 3M16.5 14.5L21.5 9.5M9.5 4.5L13 1"/></svg>',
       stamina: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><polygon points="13.5,2.5 5,13 11,13 9.5,21.5 19,10.5 13,10.5"/><path d="M4.5 6.5L6.5 4.5M17.5 19.5l2-2"/></svg>',
       arcana: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><polygon points="7,2.5 17,2.5 19.5,5 19.5,19 17,21.5 7,21.5 4.5,19 4.5,5"/><path d="M14.2 9a3.5 3.5 0 1 0 0 6 2.8 2.8 0 1 1 0-6z"/><path d="M8.5 6h2M13.5 18h2"/></svg>',
+      randomizer: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="17" height="17" rx="3.5"/><path d="M12 7Q12.8 11.2 17 12Q12.8 12.8 12 17Q11.2 12.8 7 12Q11.2 11.2 12 7Z"/></svg>',
       soon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><polygon points="12,3.5 20.5,12 12,20.5 3.5,12"/><path d="M12 8.5v7M8.5 12h7"/></svg>'
     };
 
     const TOOLS = [
+      {
+        id: "randomizer",
+        name: "Randomizer: Boss Rush",
+        href: "./randomizer/",
+        status: "live",
+        featured: true,
+        desc: "Draw a random boss and a random party from the characters you actually own, then race the clock. Bring your roster in with a Roster code, call assist cards when it gets rough, and see how many stars your run earns.",
+        tags: ["Boss Rush", "Roster Code", "Streamer Friendly", "Phone & Desktop"]
+      },
       {
         id: "roster",
         name: "Genshin Roster",
@@ -999,6 +1078,30 @@
         </a>`;
     }
 
+    function renderFeature(tool, i) {
+      const tags = (tool.tags || []).map(t => `<li>${escapeHTML(t)}</li>`).join("");
+      return `
+        <a class="stele feature" href="${tool.href}" target="_blank" rel="noopener" style="animation-delay:${i * 85}ms">
+          <div class="stele-inner">
+            <div class="stele-mural">
+              ${MURALS[tool.id] || ""}
+              <span class="numeral-tag">★</span>
+              <span class="corner-star">${STAR_GLYPH}</span>
+            </div>
+            <div class="feature-body">
+              <span class="feature-kicker"><span class="new-badge">New</span>Latest relic</span>
+              <h2>${escapeHTML(tool.name)}</h2>
+              <p>${escapeHTML(tool.desc)}</p>
+              ${tags ? `<ul class="chips">${tags}</ul>` : ""}
+              <div class="stele-foot">
+                <span>Launch <span class="sr-only">(opens in a new tab)</span></span>
+                <span class="arrow" aria-hidden="true">↗</span>
+              </div>
+            </div>
+          </div>
+        </a>`;
+    }
+
     function renderSlot(i) {
       return `
         <div class="stele slot" style="animation-delay:${i * 85}ms" aria-hidden="true">
@@ -1016,12 +1119,15 @@
     }
 
     const grid = document.getElementById("tools");
-    let html = TOOLS.map(renderTool).join("");
-    for (let s = 0; s < PLACEHOLDER_SLOTS; s++) html += renderSlot(TOOLS.length + s);
+    const FEATURED = TOOLS.filter(t => t.featured);
+    const REGULAR = TOOLS.filter(t => !t.featured);
+    let html = FEATURED.map((t, i) => renderFeature(t, i)).join("");
+    html += REGULAR.map((t, i) => renderTool(t, i)).join("");
+    for (let s = 0; s < PLACEHOLDER_SLOTS; s++) html += renderSlot(REGULAR.length + s);
     grid.innerHTML = html;
 
     // Balance equal grid columns automatically based on active tool count
-    const nTools = TOOLS.length;
+    const nTools = REGULAR.length;
     if (nTools % 4 === 0) grid.dataset.cols = "4";
     else if (nTools % 3 === 0) grid.dataset.cols = "3";
     else grid.dataset.cols = "2";
