@@ -138,10 +138,18 @@ button{cursor:pointer}
 .btn.primary:hover{filter:brightness(1.1)}
 .btn.danger{color:var(--danger);border-color:#5a2e33;background:transparent}
 .spacer{flex:1}
-.code-row{display:none;align-items:center}.code-row.show{display:flex}
-.code-in{flex:0 1 400px;font:600 13px ui-monospace,Consolas,monospace;letter-spacing:.04em}
-.code-note{font-size:12px;color:var(--mute)}
-@media(max-width:700px){.code-in{flex:1 1 100%}}
+#ppMech{display:flex}#ppMech .mf-dd{display:flex}#ppMech .mf-btn{font-size:14px}.party-pick-card{position:relative}
+@media(max-width:700px){.party-picker-filters .pp-mid #ppRar{flex:.8 1 0}.party-picker-filters .pp-mid #ppRar button{min-width:0}#ppMech{flex:1.45 1 0;min-width:0}.party-picker-filters #ppSort{flex:1.1 1 0;padding-left:4px;padding-right:4px;font-size:13px}#ppMech .mf-dd{flex:1 1 0;min-width:0}#ppMech .mf-btn{width:100%;padding-left:6px;padding-right:6px;font-size:12px}}
+.datarow{display:flex;gap:8px;flex-wrap:wrap}
+@media(min-width:701px){#fWp{flex:0 0 auto}#sort{margin-left:auto}}
+#mf{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;position:relative;z-index:20}#mf[hidden]{display:none}.mf-dd{position:relative}
+.mf-btn{font:inherit;font-size:13px;color:inherit;background:#141026;border:1px solid var(--line);border-radius:10px;padding:7px 11px;cursor:pointer;white-space:nowrap}.mf-btn.used{border-color:#cbbcff;background:#2a2150}#btnMore[aria-expanded=true]{background:#cbbcff;color:#1a1238}
+.mf-menu{z-index:30;position:absolute;top:calc(100% + 4px);left:0;min-width:170px;max-height:360px;overflow:auto;background:#141026;border:1px solid #6b5cb8;border-radius:10px;padding:5px;box-shadow:0 10px 30px rgba(0,0,0,.6)}.mf-menu[hidden]{display:none}
+.mf-menu label{display:flex;gap:8px;align-items:center;padding:5px 8px;border-radius:6px;cursor:pointer;white-space:nowrap;font-size:13px}.mf-menu label:hover{background:#2a2150}.mf-menu label.mf-kid{padding-left:31px}.mf-menu input{accent-color:#cbbcff;width:15px;height:15px}
+.mf-sub{display:block;font-size:11px;color:var(--mute);padding:6px 8px 2px}
+.ebdg{position:absolute;top:6px;right:6px;display:flex;flex-direction:column;gap:3px;z-index:3;pointer-events:none;filter:drop-shadow(0 0 4px rgba(0,0,0,.7))}.ebdg svg{width:20px;height:20px}
+@media(max-width:700px){.datarow{flex:0 0 100%}#fWp{flex:0 0 auto;width:auto;flex-wrap:nowrap}#sort{flex:1 1 100%}#mf{display:grid;grid-template-columns:1fr 1fr}#mf[hidden]{display:none}.mf-btn{width:100%;text-align:left}}
+.code-line{display:flex;gap:8px;align-items:center}#codeMsg:empty{display:none}.pf-link{color:#cbbcff}.code-in{min-width:0;flex:1;font:600 13px ui-monospace,Consolas,monospace;letter-spacing:.04em}
 
 /* grid + cards */
 main{padding:26px 0 80px}
@@ -294,7 +302,7 @@ dialog::backdrop{background:rgba(0,0,0,.72);backdrop-filter:blur(3px)}
 .gsug[hidden]{display:none}
 .gsug button{background:none;border:0;color:var(--text);text-align:left;padding:7px 10px;border-radius:calc(var(--r) - 2px);font:inherit;font-size:13px;cursor:pointer}
 .gsug button:hover,.gsug button:focus-visible{background:var(--line2)}
-@media(max-width:700px){.bar{position:static}.wrap{padding:0 14px}.elstat-wrap{width:100%}.elstat{grid-template-columns:repeat(7,1fr)}}
+@media(max-width:700px){.bar{position:relative;top:0}.wrap{padding:0 14px}.elstat-wrap{width:100%}.elstat{grid-template-columns:repeat(7,1fr)}}
 
 /* star field (only visible in themes that define --stars) */
 body::before,body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:0}
@@ -621,6 +629,7 @@ body{font-size:14px}
 .chips{gap:4px;flex:1 1 100%}
 .chip{font-size:0;gap:0;padding:5px}
 .chip img,.chip svg,.chip .eic{width:20px;height:20px}
+.chip.reset{font-size:12px;padding:5px 12px;min-height:32px}
 #fC,#sort{flex:1 1 calc(50% - 3px)}
 .btn{padding:5px 10px;font-size:13px}
 main{padding:14px 0 60px}
@@ -867,6 +876,7 @@ html[data-lumode=theater]{--mc:#bb93ff}
 .lu .btn.cap:hover:not(:disabled){background:color-mix(in srgb,var(--mc,var(--gold)) 14%,transparent)}
 .lu .lu-acts .btn.danger{color:var(--mc,var(--danger));border-color:color-mix(in srgb,var(--mc,var(--danger)) 55%,transparent)}
 .lu .party-team-head span{color:var(--mc,var(--mute));border-color:color-mix(in srgb,var(--mc,var(--line2)) 55%,var(--line2))}
+@media(max-width:380px){.party-picker-filters .pp-mid{flex-wrap:wrap}.party-picker-filters .pp-mid #ppMech{flex:1 0 100%;order:3}}
 </style>
 </head>
 <body>
@@ -901,9 +911,8 @@ html[data-lumode=theater]{--mc:#bb93ff}
     </div>
     <div class="row">
       <div class="chips" id="fWp" role="group" aria-label="Weapon type"></div>
-      <select id="fC" class="field-in" aria-label="Constellation level">
-        <option value="all">All constellations</option><option value="0">C0</option><option value="1">C1</option><option value="2">C2</option><option value="3">C3</option><option value="4">C4</option><option value="5">C5</option><option value="6">C6</option>
-      </select>
+      <button class="btn" id="btnMore" aria-expanded="false" title="More filters">More</button>
+      <button class="btn rst" id="btnReset" data-reset title="Reset filters">Reset</button>
       <select id="sort" class="field-in" aria-label="Sort">
         <option value="verDesc">Version: newest first</option><option value="verAsc">Version: oldest first</option>
         <option value="cDesc">Constellation: high to low</option><option value="name">Name: A to Z</option><option value="el">Element</option>
@@ -911,15 +920,11 @@ html[data-lumode=theater]{--mc:#bb93ff}
     </div>
     <div class="row">
       <button class="btn cap" id="btnImage">Capture</button>
-      <button class="btn rst" id="btnReset" data-reset>Reset filters</button>
       <div class="seg" id="fView" role="group" aria-label="Display"><button data-v="tall" aria-pressed="true">Display 1</button><button data-v="icon" aria-pressed="false">Display 2</button></div>
       <span class="spacer"></span>
-      <button class="btn danger" id="btnClear">Clear data</button>
-      <button class="btn" id="btnImport">Import data</button>
-      <button class="btn" id="btnExport">Export data</button>
-      <button class="btn" id="btnCode">Copy my code</button>
+      <div class="datarow"><button class="btn" id="btnImport">Import data</button><button class="btn" id="btnExport">Export data</button><button class="btn danger" id="btnClear">Clear data</button></div>
     </div>
-    <div class="row code-row" id="codeRow"><input class="field-in code-in" id="codeOut" readonly spellcheck="false" aria-label="My character code"><span class="code-note">Paste this code into the Randomizer.</span></div>
+    <div id="mf" hidden></div>
   </div>
 </div>
 
@@ -947,6 +952,10 @@ html[data-lumode=theater]{--mc:#bb93ff}
   <div class="dh"><h3>Profile</h3><button class="btn x" data-close>Close</button></div>
   <div class="pf-row pf-first"><b>Name</b><input type="text" id="pfName" class="field-in" maxlength="40" placeholder="Your name" aria-label="Player name">
     <b>UID</b><input type="text" id="pfUid" class="field-in" inputmode="numeric" maxlength="12" placeholder="optional" aria-label="UID"></div>
+  <div class="pf-row"><div class="pf-h"><b>Character code</b></div>
+    <p class="pf-note">A plain-text code of the characters you own, for <a class="pf-link" href="https://scornae.github.io/genshin-tools/randomizer/" target="_blank" rel="noopener">Randomizer: Boss Rush</a>, a boss rush you play with friends or viewers. It is not a link, so you can paste it in stream chat.</p>
+    <div class="code-line"><input class="field-in code-in" id="codeOut" readonly spellcheck="false" aria-label="My character code"><button type="button" class="btn" id="btnCode">Copy code</button></div>
+    <p class="pf-note" id="codeMsg" role="status"></p></div>
   <p class="pf-note">Everything below is optional. Untick Show to hide a line from the page and from Capture. Stats at 0 are never shown.</p>
   <div class="pf-row"><div class="pf-h"><b>Start date</b><label class="pf-show"><input type="checkbox" data-pf-show="start"> Show</label></div>
     <input type="date" id="pfStart" class="field-in" aria-label="Start date">
@@ -980,6 +989,7 @@ html[data-lumode=theater]{--mc:#bb93ff}
     </div>
     <div class="row pp-mid">
       <div class="seg" id="ppRar" role="group" aria-label="Rarity"><button data-v="5" aria-pressed="false">5★</button><button data-v="4" aria-pressed="false">4★</button></div>
+      <div id="ppMech"></div>
       <button type="button" class="btn" id="ppSort" aria-label="Sort order" data-v="verDesc"></button>
     </div>
     <div class="row"><div class="chips" id="ppEl" role="group" aria-label="Element"></div></div>
@@ -1074,7 +1084,7 @@ let S = (() => {
 })();
 let saveT;
 const persist = () => { clearTimeout(saveT); saveT = setTimeout(() => { try{ localStorage.setItem(STORE, JSON.stringify(S)); }catch(e){ storageOK=false; updateNote(); } }, 150); };
-const F = {q:'', rars:new Set(), els:new Set(), wps:new Set(), status:'all', c:'all'};
+const F = {q:'', rars:new Set(), els:new Set(), wps:new Set(), status:'all', c:'all', more:null};
 // Filter buttons: none lit = show everything; lit buttons = show only those; lighting all of them goes back to none lit.
 const togSet=(set,k,n)=>{ set.has(k)?set.delete(k):set.add(k); if(set.size>=n) set.clear(); };
 const syncP=(box,attr,set)=>$(box).querySelectorAll('['+attr+']').forEach(x=>{ const v=x.getAttribute(attr); x.setAttribute('aria-pressed',String(set.has(v)||set.has(+v))); });
@@ -1088,6 +1098,7 @@ const REL_ORDER = ["anastasya","danica","mitya","valeriy","vodyanitsa","vesna","
 const relIdx = new Map(REL_ORDER.map((id,i)=>[id,i]));
 // Hidden search words (never shown on the page). Typing 3+ letters of a word matches its members. Add new members at the end of a list.
 const GROUPS = {
+  enlightened:["chongyun", "ganyu", "hu-tao", "keqing", "shenhe", "xianyun", "xiao", "yanfei", "yelan", "zhongli"],
   hexerei:["albedo","durin","fischl","klee","lohen","mona","nicole","prune","razor","sucrose","varka","venti"],
   lunar:["aino","columbina","flins","illuga","ineffa","jahoda","lauma","linnea","nefer","zibai"],
   stellar:["mitya","sandrone","odette","vesna","cyno","yumemizuki-mizuki","qiqi","vodyanitsa","wriothesley","yae-miko","alyosha","beidou","diona","valeriy","danica","anastasya"]
@@ -1226,6 +1237,34 @@ const SORTS = {
   name:(a,b)=>a.name.localeCompare(b.name),
   el:(a,b)=>(EL_ORDER.indexOf(a.el)-EL_ORDER.indexOf(b.el))||(b.ord-a.ord)
 };
+/* More filters data. A new character needs one INFO line: [region, model type, birth month, birth day] */
+const INFO={"amber":["Mondstadt","Medium female",8,10],"kaeya":["Mondstadt","Tall male",11,30],"lisa":["Mondstadt","Tall female",6,9],"barbara":["Mondstadt","Medium female",7,5],"razor":["Mondstadt","Medium male",9,9],"xiangling":["Liyue","Medium female",11,2],"beidou":["Liyue","Tall female",2,14],"xingqiu":["Liyue","Medium male",10,9],"ningguang":["Liyue","Tall female",8,26],"fischl":["Mondstadt","Medium female",5,27],"bennett":["Mondstadt","Medium male",2,29],"noelle":["Mondstadt","Medium female",3,21],"chongyun":["Liyue","Medium male",9,7],"sucrose":["Mondstadt","Medium female",11,26],"jean":["Mondstadt","Tall female",3,14],"diluc":["Mondstadt","Tall male",4,30],"qiqi":["Liyue","Short female",3,3],"mona":["Mondstadt","Medium female",8,31],"keqing":["Liyue","Medium female",11,20],"venti":["Mondstadt","Medium male",6,16],"klee":["Mondstadt","Short female",7,27],"diona":["Mondstadt","Short female",1,18],"tartaglia":["Snezhnaya","Tall male",7,20],"xinyan":["Liyue","Medium female",10,16],"zhongli":["Liyue","Tall male",12,31],"albedo":["Mondstadt","Medium male",9,13],"ganyu":["Liyue","Medium female",12,2],"xiao":["Liyue","Medium male",4,17],"hu-tao":["Liyue","Medium female",7,15],"rosaria":["Mondstadt","Tall female",1,24],"yanfei":["Liyue","Medium female",7,28],"eula":["Mondstadt","Tall female",10,25],"kaedehara-kazuha":["Inazuma","Medium male",10,29],"kamisato-ayaka":["Inazuma","Medium female",9,28],"sayu":["Inazuma","Short female",10,19],"yoimiya":["Inazuma","Medium female",6,21],"aloy":["Other","Medium female",4,4],"kujou-sara":["Inazuma","Tall female",7,14],"raiden-shogun":["Inazuma","Tall female",6,26],"sangonomiya-kokomi":["Inazuma","Medium female",2,22],"thoma":["Inazuma","Tall male",1,9],"gorou":["Inazuma","Medium male",5,18],"arataki-itto":["Inazuma","Tall male",6,1],"yun-jin":["Liyue","Medium female",5,21],"shenhe":["Liyue","Tall female",3,10],"yae-miko":["Inazuma","Tall female",6,27],"kamisato-ayato":["Inazuma","Tall male",3,26],"yelan":["Liyue","Tall female",4,20],"kuki-shinobu":["Inazuma","Medium female",7,27],"shikanoin-heizou":["Inazuma","Medium male",7,24],"collei":["Sumeru","Medium female",5,8],"tighnari":["Sumeru","Medium male",12,29],"dori":["Sumeru","Short female",12,21],"candace":["Sumeru","Tall female",5,3],"cyno":["Sumeru","Medium male",6,23],"nilou":["Sumeru","Medium female",12,3],"nahida":["Sumeru","Short female",10,27],"layla":["Sumeru","Medium female",12,19],"faruzan":["Sumeru","Medium female",8,20],"wanderer":["Sumeru","Medium male",1,3],"yaoyao":["Liyue","Short female",3,6],"alhaitham":["Sumeru","Tall male",2,11],"dehya":["Sumeru","Tall female",4,7],"mika":["Mondstadt","Medium male",8,11],"kaveh":["Sumeru","Tall male",7,9],"baizhu":["Liyue","Tall male",4,25],"kirara":["Inazuma","Medium female",1,22],"lynette":["Fontaine","Medium female",2,2],"lyney":["Fontaine","Medium male",2,2],"freminet":["Fontaine","Medium male",9,24],"neuvillette":["Fontaine","Tall male",12,18],"wriothesley":["Fontaine","Tall male",11,23],"charlotte":["Fontaine","Medium female",4,10],"furina":["Fontaine","Medium female",10,13],"navia":["Fontaine","Tall female",8,16],"chevreuse":["Fontaine","Tall female",1,10],"gaming":["Liyue","Medium male",12,22],"xianyun":["Liyue","Tall female",4,11],"chiori":["Inazuma","Tall female",8,17],"arlecchino":["Snezhnaya","Tall female",8,22],"sethos":["Sumeru","Medium male",5,31],"clorinde":["Fontaine","Tall female",9,20],"sigewinne":["Fontaine","Short female",3,30],"emilie":["Fontaine","Medium female",9,22],"kachina":["Natlan","Short female",4,22],"mualani":["Natlan","Medium female",8,3],"kinich":["Natlan","Medium male",11,11],"xilonen":["Natlan","Tall female",3,13],"ororon":["Natlan","Tall male",10,14],"chasca":["Natlan","Tall female",12,10],"citlali":["Natlan","Medium female",1,20],"mavuika":["Natlan","Tall female",8,28],"lan-yan":["Liyue","Medium female",1,6],"yumemizuki-mizuki":["Inazuma","Medium female",3,16],"iansan":["Natlan","Short female",8,8],"varesa":["Natlan","Medium female",11,15],"ifa":["Natlan","Tall male",3,23],"escoffier":["Fontaine","Medium female",6,8],"dahlia":["Mondstadt","Medium male",5,25],"skirk":["Other","Tall female",11,5],"ineffa":["Nod-Krai","Medium female",4,2],"aino":["Nod-Krai","Medium female",9,21],"lauma":["Nod-Krai","Tall female",3,1],"flins":["Nod-Krai","Tall male",10,31],"nefer":["Nod-Krai","Tall female",5,9],"jahoda":["Nod-Krai","Medium female",1,5],"durin":["Mondstadt","Medium male",3,14],"columbina":["Nod-Krai","Tall female",1,14],"illuga":["Nod-Krai","Medium male",12,23],"zibai":["Liyue","Medium female",5,15],"varka":["Mondstadt","Tall male",2,17],"linnea":["Nod-Krai","Medium female",5,23],"prune":["Mondstadt","Short female",11,20],"nicole":["Mondstadt","Tall female",9,29],"lohen":["Mondstadt","Medium male",4,3],"sandrone":["Snezhnaya","Medium female",1,13],"alyosha":["Snezhnaya","Medium male",2,9],"odette":["Snezhnaya","Medium female",2,20],"vesna":["Snezhnaya","Medium female",2,4],"vodyanitsa":["Snezhnaya","Medium female",3,29],"valeriy":["Snezhnaya","Tall male",3,24],"mitya":["Snezhnaya","Medium male",2,8],"danica":["Snezhnaya","Tall female",4,9],"anastasya":["Snezhnaya","Tall female",12,22]};
+const ENABLERS={lunar:["ineffa", "flins", "lauma", "nefer", "zibai", "linnea", "columbina"],stellar:["sandrone", "odette", "vesna", "mitya", "danica", "anastasya"]};
+const YINYANG={yin:["yelan", "shenhe", "xianyun", "zhongli"],yang:["hu-tao", "xiao", "ganyu", "keqing", "yanfei", "chongyun", "zhongli"]};
+const MONTHS='Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ');
+const bdayText=id=>{const i=INFO[id];return i?MONTHS[i[2]-1]+' '+i[3]:'';};
+const isBday=id=>{const i=INFO[id],d=new Date();return !!i&&i[2]===d.getMonth()+1&&i[3]===d.getDate();};
+const seedIx=new Map(SEED.map((c,i)=>[c.id,i]));
+const relYear=c=>{const v=+c.ver; if(v<1.2||(v===1.2&&PHASES[c.id]===1)) return 2020; for(const [y,end] of [[2021,2.3],[2022,3.3],[2023,4.3],[2024,5.2],[2025,6.2]]) if(v<=end) return y; return 2026+Math.max(0,Math.floor(v)-7);};
+const inG=(k,id)=>GROUPS[k].includes(id);
+const MECH={lunarE:id=>ENABLERS.lunar.includes(id),moon:id=>inG('lunar',id),stelE:id=>ENABLERS.stellar.includes(id),stel:id=>inG('stellar',id),hex:id=>inG('hexerei',id),yin:id=>YINYANG.yin.includes(id),yang:id=>YINYANG.yang.includes(id)};
+const MORE={
+ ban:['Rarity and banner',[['l5','Limited 5\u2605'],['s5','Standard 5\u2605'],['4','4\u2605']],(c,v)=>v==='4'?c.rar===4:c.rar===5&&PERM5.has(c.id)===(v==='s5')],
+ con:['Constellation',[0,1,2,3,4,5,6].map(n=>[''+n,'C'+n]),(c,v)=>c.lvl===+v],
+ reg:['Region','Mondstadt,Liyue,Inazuma,Sumeru,Fontaine,Natlan,Nod-Krai,Snezhnaya,Other'.split(',').map(v=>[v,v]),(c,v)=>INFO[c.id]?.[0]===v],
+ year:['Release year',[...new Set(SEED.map(relYear))].sort().map(y=>[''+y,''+y]),(c,v)=>relYear(c)===+v],
+ ver:['Version',[...new Set(SEED.map(c=>c.ver))].sort((a,b)=>a-b).map(v=>[v,v]),(c,v)=>c.ver===v],
+ bm:['Birth month','January,February,March,April,May,June,July,August,September,October,November,December'.split(',').map((m,i)=>[''+(i+1),m]),(c,v)=>INFO[c.id]?.[2]===+v],
+ model:['Model type','Tall male,Medium male,Tall female,Medium female,Short female'.split(',').map(v=>[v,v]),(c,v)=>INFO[c.id]?.[1]===v],
+ mech:['Team mechanic',['#Lunar',['lunarE','Enablers'],['moon','All Moonsign'],'#Stellar',['stelE','Enablers'],['stel','All Stellar'],'#Team bonus',['hex','Hexerei'],['+','Enlightened'],['yin','Yin'],['yang','Yang']],(c,v)=>MECH[v](c.id)]
+};
+const moreSet=()=>Object.fromEntries(Object.keys(MORE).map(k=>[k,new Set()]));
+const moreCount=m=>Object.values(m).reduce((n,s)=>n+s.size,0);
+const moreMatch=(c,f)=>!f.more||Object.entries(f.more).every(([k,s])=>!s.size||(k==='con'&&f.noCon)||[...s].some(v=>MORE[k][2](c,v)));
+const byBday=(a,b)=>{const x=INFO[a.id]||[0,0,13,0],y=INFO[b.id]||[0,0,13,0];return x[2]-y[2]||x[3]-y[3]||seedIx.get(a.id)-seedIx.get(b.id);};
+const badges=(id,m=F.more.mech)=>{const out=[];if((m.has('lunarE')||m.has('moon'))&&MECH.lunarE(id))out.push('moon');if((m.has('stelE')||m.has('stel'))&&MECH.stelE(id))out.push('star');return out;};
+const badgeHTML=(id,m)=>{const l=badges(id,m);return l.length?`<span class="ebdg">${l.map(k=>BADGE[k]).join('')}</span>`:'';};
+const BADGE={moon:'<svg viewBox="0 0 20 20" aria-label="Lunar enabler"><circle cx="10" cy="10" r="8" fill="#dfe6ff"/><circle cx="7" cy="8" r="2" fill="#aebbe8"/><circle cx="12.5" cy="12.5" r="2.6" fill="#aebbe8"/><circle cx="13" cy="6.5" r="1.2" fill="#aebbe8"/></svg>',star:'<svg viewBox="0 0 20 20" aria-label="Stellar enabler"><path d="M10 0Q11.6 8.4 20 10Q11.6 11.6 10 20Q8.4 11.6 0 10Q8.4 8.4 10 0Z" fill="#ffd6f0"/></svg>'};
 function filterSort(all, f=F, sortKey=S.sort){
   const terms=searchTerms(f.q);
   return all.filter(c=>{
@@ -1238,9 +1277,10 @@ function filterSort(all, f=F, sortKey=S.sort){
     if(f.c!=='all'){
       if(!own || c.lvl!==+f.c) return false;
     }
+    if(!moreMatch(c,f)) return false;
     if(terms.length && !terms.some(tm=>termMatches(c,tm))) return false;
     return true;
-  }).sort(SORTS[sortKey]||SORTS.verDesc);
+  }).sort(f.more&&f.more.bm.size ? byBday : SORTS[sortKey]||SORTS.verDesc);
 }
 
 /* ---------- rendering ---------- */
@@ -1347,17 +1387,19 @@ function card(c){
   const perm=PERM5.has(c.id), lim=c.rar===5&&!perm, special=own&&lim&&c.lvl===6&&c.ref===5, rb=own&&lim&&c.lvl===6&&!special, gold=own&&perm&&c.lvl===6, pt=own&&lim&&c.lvl!==6&&(c.lvl>=2||c.ref>=1);
   return `<article class="card r${c.rar}${own?'':' off'}${gold?' gold':''}${pt?' pt':''}${special?' sp':''}${rb?' rb':''}" data-card="${esc(c.id)}" style="--el:${elc(c.el)}">${(pt||special||gold||rb)?`<span class="ring${special?' sp':rb?' rb':gold?' gold':pt?' pt':''}"><i></i></span>`:''}
     <button class="portrait" data-open="${esc(c.id)}" aria-label="Edit ${esc(c.name)}">${picHtml(c.id)}</button>
-    <div class="nm" title="${esc(c.name)}">${esc(c.name)}</div></article>`;
+    ${badges(c.id).length?`<span class="ebdg">${badges(c.id).map(k=>BADGE[k]).join('')}</span>`:''}
+    <div class="nm" title="${esc(c.name)}">${esc(c.name)}${isBday(c.id)?' <span title="Birthday today">\ud83c\udf82</span>':''}</div></article>`;
 }
 function render(){
   const all=chars(); renderStats(all);
-  const rb=document.querySelector('[data-reset]'); if(rb) rb.disabled=!(F.q.trim()||F.rars.size||F.els.size||F.wps.size||F.status!=='all'||F.c!=='all');
-  const list=filterSort(all);
+  const rb=document.querySelector('[data-reset]'); if(rb) rb.disabled=!(F.q.trim()||F.rars.size||F.els.size||F.wps.size||F.status!=='all'||moreCount(F.more));
+  const list=filterSort(all), base=filterSort(all,{...F,status:'all',noCon:true});
+  const inCon=c=>c.lvl!==undefined&&(!F.more.con.size||F.more.con.has(''+c.lvl));
   let html='';
-  for(const r of [5,4]){
-    const sec=list.filter(c=>c.rar===r); if(!sec.length) continue;
-    const tot=all.filter(c=>c.rar===r && (!F.els.size||F.els.has(c.el)) && (!F.wps.size||F.wps.has(c.w))), own=tot.filter(c=>c.lvl!==undefined && (F.c==='all'||c.lvl===+F.c)).length;
-    html+=`<section class="sec"><h2><span class="star r${r}">${r}★</span><small>${F.status==='miss' ? `${tot.length-own} of ${tot.length} not owned` : `${own} of ${tot.length} owned`}</small></h2><div class="grid">${sec.map(card).join('')}</div></section>`;
+  for(const r of (F.more.bm.size?[0]:[5,4])){
+    const pick=c=>!r||c.rar===r, sec=list.filter(pick); if(!sec.length) continue;
+    const tot=base.filter(pick), own=tot.filter(inCon).length;
+    html+=`<section class="sec"><h2>${r?`<span class="star r${r}">${r}\u2605</span>`:'<span class="star r5">Birthdays</span>'}<small>${F.status==='miss' ? `${tot.length-own} of ${tot.length} not owned` : `${own} of ${tot.length} owned`}</small></h2><div class="grid">${sec.map(card).join('')}</div></section>`;
   }
   $('#main').className=S.view==='tall'?'tall':'';
   $('#main').innerHTML = html || `<p class="empty">No characters match the current filters.</p>`;
@@ -1368,7 +1410,6 @@ function render(){
 $('#q').addEventListener('input',e=>{F.q=e.target.value;render();});
 $('#fStatus').addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b) return; $('#fStatus').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b)); F.status=b.dataset.v; render(); });
 $('#fRar').addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b) return; togSet(F.rars,+b.dataset.v,2); syncP('#fRar','data-v',F.rars); render(); });
-$('#fC').addEventListener('change',e=>{F.c=e.target.value;render();});
 $('#sort').value=S.sort;
 $('#fView').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.v===S.view));
 $('#fView').addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b) return; S.view=b.dataset.v; $('#fView').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b)); persist(); render(); });
@@ -1379,13 +1420,40 @@ function buildChips(){
 }
 $('#fEl').addEventListener('click',e=>{ const b=e.target.closest('[data-el]'); if(!b) return; const k=b.dataset.el; togSet(F.els,k,EL_ORDER.length); syncP('#fEl','data-el',F.els); render(); });
 function resetFilters(){
-  F.q=''; F.rars.clear(); F.els.clear(); F.wps.clear(); F.status='all'; F.c='all';
-  $('#q').value=''; $('#fC').value='all';
+  F.q=''; F.rars.clear(); F.els.clear(); F.wps.clear(); F.status='all'; F.more=moreSet(); syncMore();
+  $('#q').value='';
   $('#fStatus').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v==='all'));
   $('#fRar').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed','false'));
   buildChips(); render();
 }
 $('#btnReset').addEventListener('click',resetFilters);
+F.more=moreSet();
+const moreDD=k=>{ const [name,opts]=MORE[k]; return `<div class="mf-dd" data-k="${k}"><button class="mf-btn" aria-expanded="false" data-n="${name}">${name} \u25be</button><div class="mf-menu" hidden>${opts.map(o=>typeof o==='string'?`<span class="mf-sub">${o.slice(1)}</span>`:o[0]==='+'?`<label><input type="checkbox" data-parent> ${o[1]}</label>`:`<label${o[0]==='yin'||o[0]==='yang'?' class="mf-kid"':''}><input type="checkbox" value="${o[0]}"> ${o[1]}</label>`).join('')}</div></div>`; };
+$('#mf').innerHTML=Object.keys(MORE).map(moreDD).join('');
+function syncDD(d,s){
+  const btn=d.firstElementChild;
+  d.querySelectorAll('input[value]').forEach(i=>i.checked=s.has(i.value));
+  const p=d.querySelector('[data-parent]'); if(p){ const n=+s.has('yin')+ +s.has('yang'); p.checked=n===2; p.indeterminate=n===1; }
+  btn.textContent=btn.dataset.n+(s.size?` (${s.size})`:'')+' \u25be'; btn.classList.toggle('used',s.size>0);
+}
+function toggleDD(e){
+  const b=e.target.closest('.mf-btn'); if(!b) return; const d=b.parentElement, m=d.lastElementChild; shutMore(d); m.hidden=!m.hidden; b.setAttribute('aria-expanded',!m.hidden);
+  if(!m.hidden){ m.style.left='0px'; const box=b.closest('dialog'), edge=box?box.getBoundingClientRect().right:document.documentElement.clientWidth, over=m.getBoundingClientRect().right-(edge-8); if(over>0) m.style.left=-over+'px'; }
+}
+const tickDD=(s,x)=>{ for(const v of x.hasAttribute('data-parent')?['yin','yang']:[x.value]) x.checked?s.add(v):s.delete(v); };
+function syncMore(){
+  $('#mf').querySelectorAll('.mf-dd').forEach(d=>syncDD(d,F.more[d.dataset.k]));
+  const n=moreCount(F.more); $('#btnMore').textContent='More'+(n?` (${n})`:'');
+}
+const shutMore=keep=>document.querySelectorAll('.mf-dd').forEach(d=>{ if(d!==keep){ d.lastElementChild.hidden=true; d.firstElementChild.setAttribute('aria-expanded',false); } });
+$('#btnMore').addEventListener('click',()=>{ const p=$('#mf'); p.hidden=!p.hidden; $('#btnMore').setAttribute('aria-expanded',!p.hidden); shutMore(); });
+$('#mf').addEventListener('click',toggleDD);
+$('#mf').addEventListener('change',e=>{ tickDD(F.more[e.target.closest('.mf-dd').dataset.k],e.target); syncMore(); render(); });
+$('#ppMech').innerHTML=moreDD('mech');
+$('#ppMech').addEventListener('click',toggleDD);
+$('#ppMech').addEventListener('change',e=>{ const s=PARTY_PICKER.f.more.mech; tickDD(s,e.target); syncDD($('#ppMech').firstElementChild,s); renderPartyPicker(); });
+document.addEventListener('click',e=>{ if(!e.target.closest('.mf-dd')) shutMore(); });
+document.addEventListener('keydown',e=>{ if(e.key==='Escape' && document.querySelector('.mf-menu:not([hidden])')){ e.preventDefault(); shutMore(); } });
 $('#fWp').addEventListener('click',e=>{ const b=e.target.closest('[data-wp]'); if(!b) return; const k=b.dataset.wp; togSet(F.wps,k,WP_ORDER.length); syncP('#fWp','data-wp',F.wps); render(); });
 document.querySelectorAll('dialog').forEach(d=>d.addEventListener('click',e=>{ if(e.target.closest('[data-close]')||e.target===d) d.close(); }));
 
@@ -1400,7 +1468,7 @@ function fillDetail(){
   $('#detail').innerHTML=`
   <div class="dhero" style="--el:${elc(c.el)};--fr:${fr};${ncb}">
     <div class="dpic" style="--grad:${c.rar===5?'linear-gradient(180deg,var(--rim5),var(--pimg-b))':'linear-gradient(180deg,var(--rim4),var(--pimg-b))'}">${dpicImg(c.id)}</div>
-    <div class="dt"><h3>${esc(c.name)}<span class="drar">${c.rar}\u2605</span></h3><p class="dsub">Version ${esc(c.ver)}${PHASES[c.id]?` \u00b7 Phase ${PHASES[c.id]}`:''}</p>
+    <div class="dt"><h3>${esc(c.name)}<span class="drar">${c.rar}\u2605</span></h3><p class="dsub">Version ${esc(c.ver)}${PHASES[c.id]?` \u00b7 Phase ${PHASES[c.id]}`:''}${INFO[c.id]?` \u00b7 \ud83c\udf82 ${bdayText(c.id)}`:''}</p>
       <div class="dchips"><span class="dchip el">${elIcon(c.el)}${esc(EL[c.el].n)}</span>${WP[c.w]?`<span class="dchip wp">${wpIcon(c.w)}${esc(WP[c.w])}</span>`:''}${stateChip}</div></div>
     <button class="btn x" data-close>Done</button>
   </div>
@@ -1438,13 +1506,14 @@ function makeCharCode(){
   return (body+CODE_ALPHA[sum%32]).match(/.{1,4}/g).join('-');
 }
 $('#btnCode').onclick=async()=>{
-  if(!Object.keys(S.owned).length){ toast('Mark the characters you own first'); return; }
-  const code=makeCharCode(), box=$('#codeOut');
-  box.value=code; $('#codeRow').classList.add('show'); box.focus(); box.select();
+  const box=$('#codeOut'), msg=$('#codeMsg');   // a toast would be hidden behind the popup, so the result shows here
+  if(!Object.keys(S.owned).length){ box.value=''; msg.textContent='Mark the characters you own first.'; return; }
+  const code=makeCharCode(); box.value=code; box.focus(); box.select();
   let ok=false;
   try{ await navigator.clipboard.writeText(code); ok=true; }catch(_){ try{ ok=document.execCommand('copy'); }catch(__){} }
-  toast(ok?'Code copied':'Press Ctrl+C to copy the code');
+  msg.textContent=ok?'Code copied.':'Press Ctrl+C to copy the code.';
 };
+$('#dlgProfile').addEventListener('close',()=>{ $('#codeOut').value=''; $('#codeMsg').textContent=''; });
 $('#btnImport').onclick=()=>$('#inData').click();
 $('#inData').onchange=async e=>{
   const f=e.target.files[0]; e.target.value=''; if(!f) return;
@@ -1558,7 +1627,7 @@ async function buildExport(){
   const tallArt=S.view==='tall', tall=false, G=10, PAD=40, SEC=56;
   const cols=10, CW=128;
   const ps=CW-8, PH=tallArt?Math.round(ps*1024/320):ps, CH=4+PH+38;
-  const secs=[5,4].map(r=>{ const tot=filterSort(all,{...F,status:'all',c:'all'},S.sort).filter(c=>c.rar===r); return {r,list:items.filter(c=>c.rar===r),tot:tot.length,own:tot.filter(c=>c.lvl!==undefined&&(F.c==='all'||c.lvl===+F.c)).length}; }).filter(s=>s.list.length);
+  const secs=(F.more.bm.size?[0]:[5,4]).map(r=>{ const tot=filterSort(all,{...F,status:'all',noCon:true},S.sort).filter(c=>!r||c.rar===r); return {r,list:items.filter(c=>!r||c.rar===r),tot:tot.length,own:tot.filter(c=>c.lvl!==undefined&&(!F.more.con.size||F.more.con.has(''+c.lvl))&&(F.c==='all'||c.lvl===+F.c)).length}; }).filter(s=>s.list.length);
   const W=PAD*2+cols*CW+(cols-1)*G, pfItems=profileData(all), pfLay=layoutProfile(pfItems,T0,W-PAD*2), HH=(tall?246:150)+(pfLay.h?pfLay.h+34:0);
   let H=PAD+HH; secs.forEach(s=>{ H+=SEC+Math.ceil(s.list.length/cols)*(CH+G); }); H+=PAD+24;
   const scale=Math.min(1.5,Math.sqrt(13e6/(W*H)));
@@ -1649,8 +1718,8 @@ async function buildExport(){
   let y=PAD+HH;
   for(const s of secs){
     const rc=s.r===5?GOLD:VIOLET;
-    ctx.textAlign='left'; ctx.fillStyle=rc; ctx.font=`${T0.wB} 30px ${FH}`; ctx.fillText(s.r+'\u2605',PAD,y+32);
-    const tw=ctx.measureText(s.r+'\u2605').width; ctx.fillStyle=MUTE; ctx.font=`${T0.wM} 12px ${FM}`; sp('2.5px'); ctx.fillText(F.status==='miss'?`${s.tot-s.own} OF ${s.tot} NOT OWNED`:`${s.own} OF ${s.tot} OWNED`,PAD+tw+16,y+32); sp('0px');
+    ctx.textAlign='left'; ctx.fillStyle=rc; ctx.font=`${T0.wB} 30px ${FH}`; const head=s.r?s.r+'\u2605':'Birthdays'; ctx.fillText(head,PAD,y+32);
+    const tw=ctx.measureText(head).width; ctx.fillStyle=MUTE; ctx.font=`${T0.wM} 12px ${FM}`; sp('2.5px'); ctx.fillText(F.status==='miss'?`${s.tot-s.own} OF ${s.tot} NOT OWNED`:`${s.own} OF ${s.tot} OWNED`,PAD+tw+16,y+32); sp('0px');
     hline(y+44);
     star4(W-PAD-7,y+31,7,rc);
     y+=SEC;
@@ -1687,12 +1756,14 @@ async function buildExport(){
       hline(py+PH+3,x+10,x+CW-10);
       ctx.textAlign='center'; ctx.fillStyle=TEXT; ctx.font=`${T0.wM} ${tallArt?15:13.5}px ${FH}`;
       let nm=c.name; while(ctx.measureText(nm).width>CW-12 && nm.length>3) nm=nm.slice(0,-1); if(nm!==c.name) nm=nm.trimEnd()+'\u2026';
+      if(isBday(c.id)) nm+=' \ud83c\udf82';
       ctx.fillText(nm,x+CW/2,py+PH+25);
       if(special){ ctx.save(); ctx.shadowColor='rgba(255,205,130,.8)'; ctx.shadowBlur=16; ctx.lineWidth=5.2; ctx.strokeStyle=rainbow(ctx,x,cy,CW,CH); strokeR(x+2.6,cy+2.6,CW-5.2,CH-5.2,0); ctx.restore(); ctx.lineWidth=1.2; ctx.strokeStyle='rgba(255,236,190,.95)'; strokeR(x+6.4,cy+6.4,CW-12.8,CH-12.8,0); }
       else if(rb){ ctx.save(); ctx.lineWidth=5.2; ctx.strokeStyle=rainbow(ctx,x,cy,CW,CH); strokeR(x+2.6,cy+2.6,CW-5.2,CH-5.2,0); ctx.restore(); }
       else if(pt){ ctx.save(); ctx.shadowColor='rgba(190,220,255,.9)'; ctx.shadowBlur=12; ctx.lineWidth=4.2; ctx.strokeStyle=platinum(ctx,x,cy,CW,CH); strokeR(x+2.1,cy+2.1,CW-4.2,CH-4.2,0); ctx.restore(); }
       else if(gold){ ctx.save(); ctx.shadowColor='rgba(255,210,122,.8)'; ctx.shadowBlur=16; ctx.lineWidth=5.2; ctx.strokeStyle=GOLD; strokeR(x+2.6,cy+2.6,CW-5.2,CH-5.2,0); ctx.restore(); ctx.lineWidth=1.2; ctx.strokeStyle='rgba(255,236,190,.95)'; strokeR(x+6.4,cy+6.4,CW-12.8,CH-12.8,0); }
       else { ctx.lineWidth=1; ctx.strokeStyle=LINE; strokeR(x+.5,cy+.5,CW-1,CH-1,R-.5); }
+      badges(c.id).forEach((k,n)=>{ const bx=x+CW-18, by=cy+18+n*23; if(k==='star') star4(bx,by,10,'#ffd6f0'); else for(const [dx,dy,rr2,col2] of [[0,0,8,'#dfe6ff'],[-3,-2,2,'#aebbe8'],[2.5,2.5,2.6,'#aebbe8'],[3,-3.5,1.2,'#aebbe8']]){ ctx.fillStyle=col2; ctx.beginPath(); ctx.arc(bx+dx,by+dy,rr2,0,Math.PI*2); ctx.fill(); } });
       ctx.restore();
     });
     y+=Math.ceil(s.list.length/cols)*(CH+G);
@@ -1797,7 +1868,7 @@ const noRepOf = lu => !!(PARTY_MODES[lu.type]&&PARTY_MODES[lu.type].noRepeats);
 const isPartyType = type => Object.prototype.hasOwnProperty.call(PARTY_MODES,type);
 const UIS = {};
 const uiOf = id => UIS[id] || (UIS[id] = {edit:false, tf:{els:new Set(),wps:new Set(),roles:new Set()}});
-const newPickerFilters=()=>({q:'', rars:new Set(), els:new Set(), wps:new Set(), status:'all', c:'all', guest:false});
+const newPickerFilters=()=>({q:'', rars:new Set(), els:new Set(), wps:new Set(), status:'all', c:'all', guest:false, more:moreSet()});
 const PARTY_PICKER = {sup:false,luId:'',team:0,slot:0,f:null,fp:newPickerFilters(),ft:newPickerFilters(),sort:'verDesc'}; PARTY_PICKER.f=PARTY_PICKER.fp;
 const byIdAll = id => id==='traveler' ? {...TRAV, lvl:6, ref:0, ord:9999} : (byId(id) || null);
 function sideImgHtml(id){
@@ -1962,7 +2033,7 @@ function renderSupPicker(lu){
   if(f.els.size||f.guest) candidates=candidates.filter(c=>f.els.has(c.el)||(f.guest&&gs.has(c.id)));
   const tile=c=>{
     const dis=open.has(c.id);
-    return `<button type="button" class="card r${c.rar} party-pick-card${c.id===cur?' picked':''}" data-pick-char="${esc(c.id)}" ${dis?'disabled title="Opening characters cannot be invited"':''} style="--el:${elc(c.el||'anemo')}" aria-label="${esc(c.name)}"><span class="portrait" data-party-pick-avatar="${esc(c.id)}">${partyPickerAvatarInner(c.id)}</span><span class="nm" title="${esc(c.name)}" style="display:block">${esc(c.name)}</span></button>`;
+    return `<button type="button" class="card r${c.rar} party-pick-card${c.id===cur?' picked':''}" data-pick-char="${esc(c.id)}" ${dis?'disabled title="Opening characters cannot be invited"':''} style="--el:${elc(c.el||'anemo')}" aria-label="${esc(c.name)}"><span class="portrait" data-party-pick-avatar="${esc(c.id)}">${partyPickerAvatarInner(c.id)}</span><span class="nm" title="${esc(c.name)}" style="display:block">${esc(c.name)}</span>${badgeHTML(c.id,f.more.mech)}</button>`;
   };
   const bt=$('#btnAddTraveler'); if(bt) bt.style.display='none';
   const grid=$('#partyPickerGrid'); if(grid) grid.innerHTML=candidates.map(tile).join('')||'<p class="party-no-results">No characters match these filters.</p>';
@@ -1985,7 +2056,7 @@ function renderPartyPicker(){
     const name=`<span class="nm" title="${esc(c.name)}" style="display:block">${esc(c.name)}</span>`;
     const at=(disabled&&!sameTeam)?lu.teams.findIndex(t=>t!==team&&t.slots.some(s=>s&&s.id===c.id)):-1;
     const tag=at>=0?`<span class="pp-used">${esc(teamLabel(PARTY_MODES[lu.type],lu.teams[at],at))}</span>`:'';
-    return `<button type="button" class="card r${c.rar} party-pick-card" data-pick-char="${esc(c.id)}" ${disabled?'disabled':''} style="--el:${elc(c.el||'anemo')}" aria-label="${esc(c.name)}">${tag}${avatar}${name}</button>`;
+    return `<button type="button" class="card r${c.rar} party-pick-card" data-pick-char="${esc(c.id)}" ${disabled?'disabled':''} style="--el:${elc(c.el||'anemo')}" aria-label="${esc(c.name)}">${tag}${avatar}${badgeHTML(c.id,PARTY_PICKER.f.more.mech)}${name}</button>`;
   };
   const travelerElsewhere=team.slots.some((s,i)=>i!==slotIndex&&s&&s.id==='traveler');
   const btnTraveler=$('#btnAddTraveler'); if(btnTraveler){ btnTraveler.style.display=''; btnTraveler.disabled=travelerElsewhere; btnTraveler.title=travelerElsewhere?'Traveler is already in this party.':'Choose Traveler\u2019s element'; }
@@ -2004,6 +2075,7 @@ function buildPartyFilters(){
 }
 function syncPartyPickerFilters(){
   const f=PARTY_PICKER.f;
+  shutMore(); syncDD($('#ppMech').firstElementChild,f.more.mech);
   $('#partySearch').value=f.q;
   const sb=$('#ppSort'), asc=PARTY_PICKER.sort==='verAsc'; sb.dataset.v=PARTY_PICKER.sort; sb.innerHTML=asc?'<span class="sort-ar">\u2191</span> Oldest first':'<span class="sort-ar">\u2193</span> Newest first';
   $('#ppRar').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(f.rars.has(+b.dataset.v))));
